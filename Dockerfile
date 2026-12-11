@@ -14,7 +14,7 @@ COPY server/internal/webapp/dist/ /
 # The builder runs on the native platform and Go cross-compiles (CGO off), so
 # neither amd64 nor arm64 needs emulation. Pinned to a patch release, matching
 # go.mod, so a scanner finding maps to one line here.
-FROM --platform=$BUILDPLATFORM golang:1.27.4-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine AS builder
 ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=dev
