@@ -53,7 +53,7 @@ services:
 
   livekit:
     profiles: ["full"]
-    image: livekit/livekit-server:${LIVEKIT_VERSION:-v1.13.11}
+    image: livekit/livekit-server:${LIVEKIT_VERSION:-v1.14.0}
     restart: unless-stopped
     # Media ports keep the same number inside and outside the container,
     # because LiveKit tells the apps which ports to use.
