@@ -26,7 +26,7 @@ permissions:
   contents: write
 
 env:
-  FLUTTER_VERSION: 3.50.0
+  FLUTTER_VERSION: 3.50.3
   # SHA-256 of the Oxi Poker Android signing certificate (also in the README).
   ANDROID_CERT_SHA256: 79f2920483fb1f7fb76636d9ff76abff7eccb6136eb56242006112ff239f33cd
 
