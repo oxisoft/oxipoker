@@ -64,7 +64,7 @@ func foldToEnd(t *testing.T, tb *Table, users map[int]string) {
 func TestStopVoidsTheRunningHand(t *testing.T) {
 	var sv saves
 	s := settings()
-	s.Seats = 3
+	s.Seats, s.Agents, s.AgentTime = 3, true, 90*time.Second
 	tb := newTable(t, s, Options{Pause: time.Hour, OnSave: sv.add})
 	users := map[int]string{0: "a", 1: "b", 2: "c"}
 	for i := range 3 {
@@ -100,7 +100,7 @@ func TestStopVoidsTheRunningHand(t *testing.T) {
 		t.Fatalf("stopped table still answers: %v", err)
 	}
 	st := roundTrip(t, sv2.last())
-	if st.Closed || st.HandNo != 1 || st.TurnTimeMS != s.TurnTime.Milliseconds() {
+	if st.Closed || st.HandNo != 1 || st.TurnTimeMS != s.TurnTime.Milliseconds() || st.AgentTimeMS != s.AgentTime.Milliseconds() {
 		t.Fatalf("stored state: closed %v hand %d turn %d", st.Closed, st.HandNo, st.TurnTimeMS)
 	}
 	for i, p := range st.Seats {

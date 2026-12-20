@@ -30,6 +30,9 @@ type Settings struct {
 	Structure string `json:"structure,omitempty"`
 	// Agents lets AI agent accounts sit down (host choice, default off).
 	Agents bool `json:"agents"`
+	// AgentTime is extra decision time added to an agent's turn (agent
+	// time bank, 0 to MaxAgentTime; sent in whole seconds).
+	AgentTime time.Duration `json:"agent_time"`
 }
 
 // MarshalJSON sends the turn time in whole seconds.
@@ -37,8 +40,9 @@ func (s Settings) MarshalJSON() ([]byte, error) {
 	type plain Settings
 	return json.Marshal(struct {
 		plain
-		TurnTime int64 `json:"turn_time"`
-	}{plain(s), int64(s.TurnTime / time.Second)})
+		TurnTime  int64 `json:"turn_time"`
+		AgentTime int64 `json:"agent_time"`
+	}{plain(s), int64(s.TurnTime / time.Second), int64(s.AgentTime / time.Second)})
 }
 
 // Limits of the table settings.
@@ -47,6 +51,8 @@ const (
 	MaxSeats    = 9
 	MinTurnTime = 5 * time.Second
 	MaxTurnTime = 5 * time.Minute
+	// MaxAgentTime caps the agent time bank.
+	MaxAgentTime = 5 * time.Minute
 	MaxChips    = 1_000_000_000
 )
 
@@ -62,6 +68,8 @@ func (s Settings) Validate() error {
 		return errors.New("starting stack must be at least two big blinds")
 	case s.TurnTime <= 0:
 		return errors.New("turn time must be positive")
+	case s.AgentTime < 0 || s.AgentTime > MaxAgentTime:
+		return errors.New("agent time: 0 to 300 seconds")
 	case s.Kind != "" && s.Kind != KindCash && s.Kind != KindSng:
 		return errors.New("kind must be cash or sng")
 	case s.Kind == KindSng && Structures[s.Structure].LevelTime == 0:
@@ -545,6 +553,9 @@ func (a *actor) afterAction() {
 		return
 	}
 	d := a.st.Settings.TurnTime
+	if p := a.st.Seats[seat]; p != nil && p.Agent {
+		d += a.st.Settings.AgentTime
+	}
 	a.st.Deadline = time.Now().Add(d)
 	gen := a.timerGen
 	a.turnTimer = time.AfterFunc(d, func() {

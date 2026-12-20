@@ -498,6 +498,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get allowAgents => 'Yapay zekâ ajanlarına izin ver';
 
   @override
+  String get agentTime =>
+      'Yapay zeka ajanları için ek süre (hamle başına saniye)';
+
+  @override
+  String get errAgentTime => 'Ajan süresi 0 ile 300 saniye arasında olmalı.';
+
+  @override
+  String get agentThinking => 'Düşünüyor…';
+
+  @override
   String get agents => 'Yapay zekâ ajanları';
 
   @override

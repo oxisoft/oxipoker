@@ -231,7 +231,28 @@ void main() {
     expect(f.requests, contains('POST /tables'));
     expect(f.tables.single['settings']['name'], 'Saturday');
     expect(f.tables.single['settings']['big_blind'], 10);
+    expect(f.tables.single['settings'].containsKey('agent_time'), isFalse);
     expect(hub.ofType('watch').last['table'], 't9');
+
+    // Agents allowed: the agent time bank field appears and is checked.
+    await tester.tap(find.byKey(const Key('back-lobby')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('create-table')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('table-agent-time')), findsNothing);
+    await tester.ensureVisible(find.byKey(const Key('table-agents')));
+    await tester.tap(find.byKey(const Key('table-agents')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('table-agent-time')));
+    await tester.enterText(find.byKey(const Key('table-agent-time')), '400');
+    await tester.tap(find.byKey(const Key('table-create')));
+    await tester.pumpAndSettle();
+    expect(find.text('Agent time must be 0 to 300 seconds.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('table-agent-time')), '45');
+    await tester.tap(find.byKey(const Key('table-create')));
+    await tester.pumpAndSettle();
+    expect(f.tables.last['settings']['agents'], isTrue);
+    expect(f.tables.last['settings']['agent_time'], 45);
   });
 
   testWidgets('sit-and-go: create, register, start, level clock, standings', (tester) async {
@@ -392,6 +413,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('action-bar')), findsNothing);
     expect(find.text('Waiting for bob'), findsOneWidget);
+    expect(find.byKey(const Key('thinking-1')), findsNothing);
+
+    // An agent to act shows the thinking marker on its seat.
+    final agentTurn = playerView();
+    (agentTurn['hand'] as Map).remove('legal');
+    (agentTurn['hand'] as Map)['to_act'] = 1;
+    ((agentTurn['seats'] as List)[1] as Map)['agent'] = true;
+    hub.sockets.last.push({'type': 'view', 'view': agentTurn});
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('thinking-1')), findsOneWidget);
+    expect(find.byKey(const Key('thinking-0')), findsNothing);
   });
 
   testWidgets('spectator sees no hole cards, can sit and chat', (tester) async {

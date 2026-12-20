@@ -17,6 +17,8 @@ type Saved struct {
 	Created    time.Time         `json:"created"`
 	Settings   Settings          `json:"settings"`
 	TurnTimeMS int64             `json:"turn_time_ms"`
+	// AgentTimeMS: the settings marshal agent_time in seconds, this keeps it exact.
+	AgentTimeMS int64 `json:"agent_time_ms,omitempty"`
 	Seats      []*Player         `json:"seats"`
 	HandNo     int               `json:"hand_no"`
 	Pos        *engine.Positions `json:"positions,omitempty"`
@@ -29,7 +31,7 @@ type Saved struct {
 // saved builds the stored form of the table now.
 func (a *actor) saved() Saved {
 	s := Saved{ID: a.st.ID, Host: a.st.Host, Created: a.created, Settings: a.st.Settings,
-		TurnTimeMS: a.st.Settings.TurnTime.Milliseconds(), HandNo: a.st.HandNo, Sng: a.st.Sng.clone(),
+		TurnTimeMS: a.st.Settings.TurnTime.Milliseconds(), AgentTimeMS: a.st.Settings.AgentTime.Milliseconds(), HandNo: a.st.HandNo, Sng: a.st.Sng.clone(),
 		At: time.Now(), Closed: a.st.Closed, Seats: make([]*Player, len(a.st.Seats))}
 	running := a.st.Hand != nil && !a.st.Hand.Done()
 	start := map[int]int64{}
@@ -82,6 +84,7 @@ func Restore(s Saved, opt Options) (*Table, error) {
 	}
 	set := s.Settings
 	set.TurnTime = time.Duration(s.TurnTimeMS) * time.Millisecond
+	set.AgentTime = time.Duration(s.AgentTimeMS) * time.Millisecond
 	if err := set.Validate(); err != nil {
 		return nil, err
 	}

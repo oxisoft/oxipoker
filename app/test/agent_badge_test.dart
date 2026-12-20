@@ -17,6 +17,10 @@ void main() {
     expect(const TableSettings(name: 'x', agents: true).toJson()['agents'], isTrue);
     expect(const TableSettings(name: 'x').toJson().containsKey('agents'), isFalse);
     expect(TableSettings.fromJson({'name': 'x', 'agents': true}).agents, isTrue);
+    final bank = TableSettings.fromJson({'name': 'x', 'agents': true, 'turn_time': 30, 'agent_time': 60});
+    expect([bank.turnFor(agent: true), bank.turnFor(agent: false)], [90, 30]);
+    expect(const TableSettings(name: 'x', agents: true, agentTime: 60).toJson()['agent_time'], 60);
+    expect(const TableSettings(name: 'x', agentTime: 60).toJson().containsKey('agent_time'), isFalse);
     final t = TableEntry.fromJson({
       'id': 'T',
       'settings': {'name': 'x'},

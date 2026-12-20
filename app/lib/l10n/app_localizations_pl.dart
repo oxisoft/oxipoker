@@ -498,6 +498,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get allowAgents => 'Pozwól na agentów AI';
 
   @override
+  String get agentTime => 'Bank czasu agentów AI (dodatkowe sekundy na ruch)';
+
+  @override
+  String get errAgentTime => 'Czas agentów musi wynosić od 0 do 300 sekund.';
+
+  @override
+  String get agentThinking => 'Myśli…';
+
+  @override
   String get agents => 'Agenci AI';
 
   @override

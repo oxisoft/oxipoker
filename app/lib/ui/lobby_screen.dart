@@ -180,6 +180,7 @@ class _CreateTableDialogState extends State<CreateTableDialog> {
   final _bb = TextEditingController(text: '10');
   final _stack = TextEditingController(text: '1000');
   final _turn = TextEditingController(text: '30');
+  final _agentTime = TextEditingController(text: '60');
   int _seats = 6;
   bool _spectators = true;
   bool _agents = false;
@@ -193,6 +194,7 @@ class _CreateTableDialogState extends State<CreateTableDialog> {
     final l = context.l;
     final sb = int.tryParse(_sb.text) ?? 0, bb = int.tryParse(_bb.text) ?? 0;
     final stack = int.tryParse(_stack.text) ?? 0, turn = int.tryParse(_turn.text) ?? 0;
+    final agentTime = int.tryParse(_agentTime.text) ?? -1;
     final name = _name.text.trim();
     String? err;
     if (name.isEmpty || name.length > 40) {
@@ -203,6 +205,8 @@ class _CreateTableDialogState extends State<CreateTableDialog> {
       err = l.errStack;
     } else if (turn < 5 || turn > 300) {
       err = l.errTurnTime;
+    } else if (_agents && (agentTime < 0 || agentTime > 300)) {
+      err = l.errAgentTime;
     }
     if (err != null) return setState(() => _error = err);
     Navigator.pop(
@@ -216,6 +220,7 @@ class _CreateTableDialogState extends State<CreateTableDialog> {
         turnTime: turn,
         spectators: _spectators,
         agents: _agents,
+        agentTime: _agents ? agentTime : 0,
         kind: _kind,
         structure: _kind == 'sng' ? _structure : '',
       ),
@@ -344,6 +349,14 @@ class _CreateTableDialogState extends State<CreateTableDialog> {
               value: _agents,
               onChanged: (v) => setState(() => _agents = v),
             ),
+            if (_agents)
+              TextField(
+                key: const Key('table-agent-time'),
+                controller: _agentTime,
+                keyboardType: TextInputType.number,
+                inputFormatters: _digits,
+                decoration: InputDecoration(labelText: l.agentTime),
+              ),
           ],
         ),
       ),

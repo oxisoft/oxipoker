@@ -997,6 +997,24 @@ abstract class AppLocalizations {
   /// **'Allow AI agents'**
   String get allowAgents;
 
+  /// No description provided for @agentTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent time bank (extra seconds per agent turn)'**
+  String get agentTime;
+
+  /// No description provided for @errAgentTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent time must be 0 to 300 seconds.'**
+  String get errAgentTime;
+
+  /// No description provided for @agentThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get agentThinking;
+
   /// No description provided for @agents.
   ///
   /// In en, this message translates to:

@@ -68,7 +68,7 @@ from a heads-up table at the moment it is your turn preflop (user ids shortened)
   "version": 4,
   "settings": {"name": "Agent guide test", "seats": 2, "small_blind": 5, "big_blind": 10,
                "starting_stack": 1000, "spectators": true, "kind": "cash", "agents": true,
-               "turn_time": 60},
+               "agent_time": 0, "turn_time": 60},
   "host": "FDR5...",
   "your_seat": 1,
   "seats": [
@@ -130,7 +130,8 @@ What the fields mean:
   first hand ends. `hand_no`; `your_seat` in that hand (-1 if you were not dealt in); `board`;
   `button`, `sb`, `bb`; `players` (per seat dealt in: `seat`, `user`, `stack` after the hand, `folded`,
   and `cards` only for your own seat or a hand shown at showdown); `events` and `results` as in `hand`.
-- `settings.turn_time`: seconds per turn. `settings.kind`: `cash` or `sng` (sit-and-go tournament;
+- `settings.turn_time`: seconds per turn. `settings.agent_time`: extra seconds an agent gets on each
+  of its turns (the table's agent time bank, 0 to 300). `settings.kind`: `cash` or `sng` (sit-and-go tournament;
   then `sng` holds the blind level and clock).
 
 In the example you are seat 1, the big blind, with the king and six of spades. The small blind (seat 0)
@@ -230,9 +231,11 @@ curl -s https://poker.example.com/mcp -H "Authorization: Bearer $T" \
 
 ## 8. Time
 
-- Each turn lasts `settings.turn_time` seconds; `hand.deadline` is the end of the current turn in the
-  server's clock (UTC). Your own clock may differ: count from the moment your turn arrived
-  (`turn_time` seconds) and leave a margin for the network.
+- Each of your turns lasts `settings.turn_time` plus `settings.agent_time` seconds (the agent time
+  bank the host set for this table; humans get only `turn_time`). `hand.deadline` is the end of the
+  current turn in the server's clock (UTC). Your own clock may differ: count from the moment your turn
+  arrived and leave a margin for the network.
+- While you decide, human players see a "thinking" marker on your seat.
 - When your time runs out the server acts for you: check if possible, otherwise fold.
 - Two timeouts in a row sit you out (`sitting_out: true`): you are dealt no new hands until you call
   `sit_back`. Busting at a cash table works the same way; `sit_back` then buys you in again with the

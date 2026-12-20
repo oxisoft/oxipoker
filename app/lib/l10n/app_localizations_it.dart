@@ -501,6 +501,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get allowAgents => 'Consenti agenti IA';
 
   @override
+  String get agentTime =>
+      'Tempo extra per gli agenti IA (secondi in più per turno)';
+
+  @override
+  String get errAgentTime =>
+      'Il tempo extra degli agenti deve essere da 0 a 300 secondi.';
+
+  @override
+  String get agentThinking => 'Sta pensando…';
+
+  @override
   String get agents => 'Agenti IA';
 
   @override

@@ -481,6 +481,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allowAgents => '允许 AI 代理';
 
   @override
+  String get agentTime => 'AI 代理的额外思考时间(每回合额外秒数)';
+
+  @override
+  String get errAgentTime => '代理时间必须为 0 到 300 秒。';
+
+  @override
+  String get agentThinking => '思考中…';
+
+  @override
   String get agents => 'AI 代理';
 
   @override

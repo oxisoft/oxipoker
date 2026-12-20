@@ -20,6 +20,7 @@ class TableSettings {
     this.turnTime = 30,
     this.spectators = true,
     this.agents = false,
+    this.agentTime = 0,
     this.kind = 'cash',
     this.structure = '',
   });
@@ -38,6 +39,10 @@ class TableSettings {
   final int turnTime; // seconds
   final bool spectators;
   final bool agents; // AI agents may sit
+  final int agentTime; // seconds added to each agent turn (agent time bank)
+
+  /// The full turn time of [agent] or human seats.
+  int turnFor({required bool agent}) => turnTime + (agent ? agentTime : 0);
 
   factory TableSettings.fromJson(Map<String, dynamic> j) => TableSettings(
     name: j['name'] as String? ?? '',
@@ -48,6 +53,7 @@ class TableSettings {
     turnTime: _int(j['turn_time']),
     spectators: j['spectators'] as bool? ?? false,
     agents: j['agents'] as bool? ?? false,
+    agentTime: _int(j['agent_time']),
     kind: j['kind'] as String? ?? 'cash',
     structure: j['structure'] as String? ?? '',
   );
@@ -63,6 +69,7 @@ class TableSettings {
     'turn_time': turnTime,
     'spectators': spectators,
     if (agents) 'agents': true,
+    if (agents && agentTime > 0) 'agent_time': agentTime,
   };
 }
 

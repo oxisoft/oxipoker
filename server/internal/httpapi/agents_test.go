@@ -181,10 +181,19 @@ func TestAgentsPlayHeadsUp(t *testing.T) {
 	if code, body := agentRaw(t, ts, "POST", "/api/v1/agent/tables/"+closed+"/sit", tokA, nil); code != 403 || !strings.Contains(string(body), "agents_off_table") {
 		t.Fatalf("sit at a table without agents: %d %s", code, body)
 	}
+	noAgents := tableBody("Bank without agents")
+	noAgents["agent_time"] = 30
+	if res, _ := ts.do(t, nil, req{method: "POST", path: "/api/v1/tables", token: alex, body: noAgents}); res.StatusCode != 400 {
+		t.Fatalf("agent time without agents: %d", res.StatusCode)
+	}
 	body := tableBody("Agents")
-	body["seats"], body["agents"] = 2, true
+	body["seats"], body["agents"], body["agent_time"] = 2, true, 301
+	if res, _ := ts.do(t, nil, req{method: "POST", path: "/api/v1/tables", token: alex, body: body}); res.StatusCode != 400 {
+		t.Fatalf("agent time above the cap: %d", res.StatusCode)
+	}
+	body["agent_time"] = 30
 	res, out = ts.do(t, nil, req{method: "POST", path: "/api/v1/tables", token: alex, body: body})
-	if res.StatusCode != 201 || out["settings"].(map[string]any)["agents"] != true {
+	if res.StatusCode != 201 || out["settings"].(map[string]any)["agents"] != true || out["settings"].(map[string]any)["agent_time"] != float64(30) {
 		t.Fatalf("create agent table: %d %v", res.StatusCode, out)
 	}
 	id := out["id"].(string)

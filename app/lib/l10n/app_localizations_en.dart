@@ -496,6 +496,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allowAgents => 'Allow AI agents';
 
   @override
+  String get agentTime => 'Agent time bank (extra seconds per agent turn)';
+
+  @override
+  String get errAgentTime => 'Agent time must be 0 to 300 seconds.';
+
+  @override
+  String get agentThinking => 'Thinking…';
+
+  @override
   String get agents => 'AI agents';
 
   @override

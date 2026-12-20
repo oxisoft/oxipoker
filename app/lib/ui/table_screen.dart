@@ -590,10 +590,24 @@ class SeatBox extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        NameWithBadge(
-                          p.name,
-                          agent: p.agent,
-                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: NameWithBadge(
+                                p.name,
+                                agent: p.agent,
+                                style: const TextStyle(color: Colors.white, fontSize: 12),
+                              ),
+                            ),
+                            // An agent deciding: a marker so humans know it is thinking, not gone.
+                            if (toAct && p.agent)
+                              Tooltip(
+                                key: Key('thinking-$seat'),
+                                message: l.agentThinking,
+                                child: Icon(Icons.hourglass_top, size: 12, color: Colors.white70, semanticLabel: l.agentThinking),
+                              ),
+                          ],
                         ),
                         Text(
                           chips(p.stack),
@@ -625,7 +639,7 @@ class SeatBox extends StatelessWidget {
               ),
           ],
         ),
-        if (toAct && hand.deadline != null) TurnTimer(deadline: hand.deadline!, total: view.settings.turnTime),
+        if (toAct && hand.deadline != null) TurnTimer(deadline: hand.deadline!, total: view.settings.turnFor(agent: p.agent)),
         if (p.bet > 0)
           Padding(
             padding: const EdgeInsets.only(top: 2),

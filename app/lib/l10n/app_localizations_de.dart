@@ -502,6 +502,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get allowAgents => 'KI-Agenten erlauben';
 
   @override
+  String get agentTime =>
+      'Bedenkzeit für KI-Agenten (zusätzliche Sekunden pro Zug)';
+
+  @override
+  String get errAgentTime =>
+      'Die Agenten-Bedenkzeit muss 0 bis 300 Sekunden betragen.';
+
+  @override
+  String get agentThinking => 'Denkt nach…';
+
+  @override
   String get agents => 'KI-Agenten';
 
   @override

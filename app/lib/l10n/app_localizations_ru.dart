@@ -496,6 +496,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get allowAgents => 'Разрешить ИИ-агентов';
 
   @override
+  String get agentTime => 'Запас времени для ИИ-агентов (доп. секунды на ход)';
+
+  @override
+  String get errAgentTime => 'Время агентов должно быть от 0 до 300 секунд.';
+
+  @override
+  String get agentThinking => 'Думает…';
+
+  @override
   String get agents => 'ИИ-агенты';
 
   @override

@@ -497,6 +497,16 @@ class AppLocalizationsUk extends AppLocalizations {
   String get allowAgents => 'Дозволити ШІ-агентів';
 
   @override
+  String get agentTime =>
+      'Запас часу для ШІ-агентів (додаткові секунди на хід)';
+
+  @override
+  String get errAgentTime => 'Час агентів має бути від 0 до 300 секунд.';
+
+  @override
+  String get agentThinking => 'Думає…';
+
+  @override
   String get agents => 'ШІ-агенти';
 
   @override

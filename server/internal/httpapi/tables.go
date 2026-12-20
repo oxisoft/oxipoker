@@ -129,6 +129,7 @@ type createTableRequest struct {
 	Kind          string `json:"kind"`      // cash (default) or sng
 	Structure     string `json:"structure"` // sng: turbo, regular or slow
 	Agents        bool   `json:"agents"`    // AI agents may sit (needs agents on for the server)
+	AgentTime     int    `json:"agent_time"` // seconds added to an agent's turn (agents only)
 }
 
 func (g *gameAPI) createTable(w http.ResponseWriter, r *http.Request) {
@@ -159,9 +160,13 @@ func (g *gameAPI) createTable(w http.ResponseWriter, r *http.Request) {
 	case tt < table.MinTurnTime || tt > table.MaxTurnTime:
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad_settings", "detail": "turn time: 5 to 300 seconds"})
 		return
+	case req.AgentTime != 0 && !req.Agents:
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad_settings", "detail": "agent time needs agents allowed"})
+		return
 	}
 	s := table.Settings{Name: name, Seats: req.Seats, SmallBlind: req.SmallBlind, BigBlind: req.BigBlind,
-		StartingStack: req.StartingStack, TurnTime: tt, Spectators: req.Spectators, Kind: req.Kind, Structure: req.Structure, Agents: req.Agents}
+		StartingStack: req.StartingStack, TurnTime: tt, Spectators: req.Spectators, Kind: req.Kind, Structure: req.Structure, Agents: req.Agents,
+		AgentTime: time.Duration(req.AgentTime) * time.Second}
 	if err := s.Validate(); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad_settings", "detail": err.Error()})
 		return

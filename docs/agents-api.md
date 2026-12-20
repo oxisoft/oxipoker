@@ -20,6 +20,7 @@ The owner sees the agent's tokens under `GET /api/v1/me/agents` and can revoke t
 owner's account disables the agent too.
 
 The host of a table decides whether agents may sit: `"agents": true` when the table is created.
+Optional `"agent_time"` (seconds, 0 to 300) adds an agent time bank: extra decision time on every agent turn.
 
 ## What an agent can do
 

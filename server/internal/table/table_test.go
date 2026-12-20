@@ -58,6 +58,8 @@ func TestSettingsValidate(t *testing.T) {
 		func(s *Settings) { s.SmallBlind = 3 },
 		func(s *Settings) { s.StartingStack = 3 },
 		func(s *Settings) { s.TurnTime = 0 },
+		func(s *Settings) { s.AgentTime = -time.Second },
+		func(s *Settings) { s.AgentTime = MaxAgentTime + time.Second },
 	}
 	for i, f := range bad {
 		s := settings()
@@ -140,6 +142,45 @@ func TestTurnTimer(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, tb, "dealing again", func(s State) bool { return s.HandNo > st2.HandNo })
+}
+
+// TestAgentTimeBank: an agent's turn lasts the turn time plus the table's
+// agent time; a human's turn keeps the plain turn time.
+func TestAgentTimeBank(t *testing.T) {
+	s := settings()
+	s.Seats, s.Agents, s.AgentTime = 2, true, 4*time.Minute
+	tb := newTable(t, s, Options{})
+	if err := tb.Sit("h", "Hana", 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := tb.SitAgent("bot", "Bot", 1); err != nil {
+		t.Fatal(err)
+	}
+	st := waitFor(t, tb, "first hand", handRunning)
+	turn := func(st State) time.Duration { return time.Until(st.Deadline) }
+	seat := st.Hand.ToAct()
+	human := st.Seats[seat].User == "h"
+	if human {
+		if d := turn(st); d > s.TurnTime {
+			t.Fatalf("human turn %v, want at most %v", d, s.TurnTime)
+		}
+		if err := tb.Act("h", engine.Action{Kind: engine.Call}); err != nil {
+			t.Fatal(err)
+		}
+		st = waitFor(t, tb, "agent's turn", func(s State) bool { return handRunning(s) && s.Seats[s.Hand.ToAct()].Agent })
+	}
+	if d := turn(st); d <= s.TurnTime || d > s.TurnTime+s.AgentTime {
+		t.Fatalf("agent turn %v, want turn time plus agent time", d)
+	}
+	if !human {
+		if err := tb.Act("bot", engine.Action{Kind: engine.Call}); err != nil {
+			t.Fatal(err)
+		}
+		st = waitFor(t, tb, "human's turn", func(s State) bool { return handRunning(s) && !s.Seats[s.Hand.ToAct()].Agent })
+		if d := turn(st); d > s.TurnTime {
+			t.Fatalf("human turn %v, want at most %v", d, s.TurnTime)
+		}
+	}
 }
 
 func TestLeaveDuringHand(t *testing.T) {

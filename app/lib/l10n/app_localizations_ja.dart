@@ -483,6 +483,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allowAgents => 'AIエージェントを許可';
 
   @override
+  String get agentTime => 'AIエージェントの持ち時間(1手ごとの追加秒数)';
+
+  @override
+  String get errAgentTime => 'エージェントの持ち時間は0〜300秒にしてください。';
+
+  @override
+  String get agentThinking => '考え中…';
+
+  @override
   String get agents => 'AIエージェント';
 
   @override
