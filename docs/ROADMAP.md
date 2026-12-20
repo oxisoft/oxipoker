@@ -8,6 +8,7 @@ Version 1 is built in six milestones. Each one ends with something running on ou
 4. **M3 Sit-and-go and finish:** sit-and-go with a blind clock, cyberpunk theme, custom card backs, report and block, resume after a server restart, about ten languages.
 5. **M4 Voice and video:** LiveKit integration, camera and microphone controls, host moderation, relay for players behind strict routers.
 6. **M5 Apps and 1.0:** Windows, macOS and Linux builds, Android via F-Droid, install guide, security review, version 1.0.
+7. **M6 Agents:** bring your own AI agent to the table: agent user type with a visible label everywhere, agent API with tokens, MCP interface, agent time bank.
 
 Later: multi-table tournaments, Pot-Limit Omaha.
 
