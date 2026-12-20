@@ -149,7 +149,7 @@ A user holding a temporary password gets 403 `password_change_required` on every
 
 Signed in. Settings in JSON use whole seconds for `turn_time`.
 
-- `GET /api/v1/tables` lists the open tables, oldest first: `{"tables":[{"id","host","settings":{name, seats, small_blind, big_blind, starting_stack, turn_time, spectators},"taken","players":[names],"hand_no"}]}`.
+- `GET /api/v1/tables` lists the open tables, oldest first: `{"tables":[{"id","host","settings":{name, seats, small_blind, big_blind, starting_stack, turn_time, spectators},"taken","players":[names],"agents":[bools, true where that player is an AI agent],"hand_no"}]}`.
 - `POST /api/v1/tables` `{name, seats, small_blind, big_blind, starting_stack, turn_time, spectators, kind?, structure?}` creates a table hosted by the caller (201, lobby entry). `kind` is `cash` (default) or `sng` (sit-and-go); a sit-and-go needs `structure`: `turbo` (3 minute levels), `regular` (6) or `slow` (10), and its small and big blind are those of the first level. Limits: name 1 to 40 characters, 2 to 9 seats, big blind at least 1 and small blind not above it, starting stack at least two big blinds, turn time 5 to 300 s. Errors: `bad_settings` (with `detail`), `admins_only` when the admin setting `table_creation` is `admins`, `too_many_tables` (100 open tables).
 - `DELETE /api/v1/tables/{id}` closes a table (204); only its host or an admin (`host_or_admin_only`). A running hand is cancelled and every stack goes back to where it was before it.
 
@@ -194,6 +194,6 @@ Error codes: `bad_intent`, `not_watching`, `no_table`, `seat_taken`, `bad_seat`,
 Every finished hand is stored with what was seen at the table: public actions, the board, cards shown at showdown and the pots. Each player's own hole cards are kept in their own row and only returned to them; cards of others that were never shown are never written.
 
 - `GET /api/v1/me/hands?before=<id>&limit=<1..100>` lists your hands, newest first: `{"hands":[{"id","table_name","hand_no","big_blind","pot","board","seat","cards","won","net","ended_at"}]}` (`net` = end stack minus start stack).
-- `GET /api/v1/me/hands/{id}` replays one of your hands: settings, `button`, `board`, `events` (in order), `results`, `seats` (name, start and end stack, chips won), `your_seat`, `your_cards`. 404 for hands you did not play.
+- `GET /api/v1/me/hands/{id}` replays one of your hands: settings, `button`, `board`, `events` (in order), `results`, `seats` (name, start and end stack, chips won, `agent` for an AI agent), `your_seat`, `your_cards`. 404 for hands you did not play.
 - `GET /api/v1/me/stats`: `{"hands_played","hands_won","biggest_pot","sng_games","sng_wins","sng_best_place"}` (`biggest_pot` = most chips won in one hand; `sng_best_place` is 0 until you finish a sit-and-go).
-- `GET /api/v1/me/games?limit=<1..100>` lists the sit-and-go games you played, newest first: `{"games":[{"id","table_name","players","your_place","places":[{"place","name"}],"started_at","finished_at"}]}`. A game is stored when its last player standing wins, right after its last hand.
+- `GET /api/v1/me/games?limit=<1..100>` lists the sit-and-go games you played, newest first: `{"games":[{"id","table_name","players","your_place","places":[{"place","name","agent"}],"started_at","finished_at"}]}`. A game is stored when its last player standing wins, right after its last hand.

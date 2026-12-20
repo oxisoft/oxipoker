@@ -521,3 +521,15 @@ func TestRestartingTellsClientsAndCloses(t *testing.T) {
 		}
 	}
 }
+
+// The lobby entry labels AI agents, parallel to the player names.
+func TestSummaryMarksAgents(t *testing.T) {
+	s := table.State{ID: "T", Seats: []*table.Player{{User: "a", Name: "Ann"}, nil, {User: "b", Name: "Bot", Agent: true}}}
+	lt := Summary(s)
+	if lt.Taken != 2 || len(lt.Players) != 2 || len(lt.Agents) != 2 || lt.Agents[0] || !lt.Agents[1] || lt.Players[1] != "Bot" {
+		t.Fatalf("summary: %+v", lt)
+	}
+	if e := Summary(table.State{ID: "E"}); e.Agents == nil {
+		t.Fatal("agents must be an empty list, not null")
+	}
+}

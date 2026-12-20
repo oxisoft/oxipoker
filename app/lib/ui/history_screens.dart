@@ -211,7 +211,7 @@ class _ReplayScreenState extends ConsumerState<ReplayScreen> {
                       for (final s in r.seats)
                         ListTile(
                           dense: true,
-                          title: Text(s.name),
+                          title: NameWithBadge(s.name, agent: s.agent),
                           subtitle: Text('${chips(s.startStack)} \u2192 ${chips(s.endStack)}'),
                           trailing: s.won > 0 ? Text('+${chips(s.won)}', style: const TextStyle(fontWeight: FontWeight.bold)) : null,
                         ),

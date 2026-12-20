@@ -85,6 +85,10 @@ func TestStoreListGetStats(t *testing.T) {
 	if err := hs.Write(ctx, d); err != nil {
 		t.Fatal(err)
 	}
+	// u3 is an AI agent: the replay labels its seat, and only its seat.
+	if _, err := st.DB().ExecContext(ctx, `UPDATE users SET kind = 'agent' WHERE id = ?`, ids["u3"]); err != nil {
+		t.Fatal(err)
+	}
 
 	hole := map[int][]engine.Card{}
 	for _, p := range d.Hand.Players() {
@@ -109,6 +113,11 @@ func TestStoreListGetStats(t *testing.T) {
 		}
 		if h.YourSeat != seat || !slices.Equal(h.YourCards, hole[seat]) || len(h.Seats) != 3 || h.Seats[seat].Name != strings.ToUpper(u) {
 			t.Fatalf("%s hand: %+v", u, h)
+		}
+		for _, hs := range h.Seats {
+			if hs.Agent != (hs.Seat == 2) {
+				t.Fatalf("%s: seat %d agent = %v", u, hs.Seat, hs.Agent)
+			}
 		}
 		// The stored replay holds no hole event and no card of a player
 		// who did not show.

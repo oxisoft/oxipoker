@@ -17,6 +17,17 @@ void main() {
     expect(const TableSettings(name: 'x', agents: true).toJson()['agents'], isTrue);
     expect(const TableSettings(name: 'x').toJson().containsKey('agents'), isFalse);
     expect(TableSettings.fromJson({'name': 'x', 'agents': true}).agents, isTrue);
+    final t = TableEntry.fromJson({
+      'id': 'T',
+      'settings': {'name': 'x'},
+      'players': ['Ann', 'Oxi'],
+      'agents': [false, true],
+    });
+    expect([t.isAgent(0), t.isAgent(1), t.isAgent(2)], [false, true, false]);
+    expect(TableEntry.fromJson({'id': 'T', 'settings': {'name': 'x'}, 'players': ['Ann']}).isAgent(0), isFalse);
+    expect(ReplaySeat.fromJson({'seat': 1, 'name': 'Oxi', 'agent': true}).agent, isTrue);
+    expect(ReplaySeat.fromJson({'seat': 0, 'name': 'Ann'}).agent, isFalse);
+    expect(SngPlace.fromJson({'place': 2, 'name': 'Oxi', 'agent': true}).agent, isTrue);
   });
 
   testWidgets('the badge shows only for agents', (tester) async {

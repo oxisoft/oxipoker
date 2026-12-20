@@ -151,7 +151,8 @@ func (s *Store) Games(ctx context.Context, user string, limit int) ([]Game, erro
 }
 
 func (s *Store) places(ctx context.Context, game int64) ([]table.Place, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT place, name FROM sng_places WHERE game_id = ? ORDER BY place`, game)
+	rows, err := s.db.QueryContext(ctx, `SELECT p.place, p.name, COALESCE(u.kind = 'agent', 0)
+		FROM sng_places p LEFT JOIN users u ON u.id = p.user_id WHERE p.game_id = ? ORDER BY p.place`, game)
 	if err != nil {
 		return nil, err
 	}
@@ -159,7 +160,7 @@ func (s *Store) places(ctx context.Context, game int64) ([]table.Place, error) {
 	out := []table.Place{}
 	for rows.Next() {
 		var pl table.Place
-		if err := rows.Scan(&pl.Place, &pl.Name); err != nil {
+		if err := rows.Scan(&pl.Place, &pl.Name, &pl.Agent); err != nil {
 			return nil, err
 		}
 		out = append(out, pl)
@@ -282,6 +283,7 @@ type Seat struct {
 	StartStack int64  `json:"start_stack"`
 	EndStack   int64  `json:"end_stack"`
 	Won        int64  `json:"won"`
+	Agent      bool   `json:"agent,omitempty"` // an AI agent account
 }
 
 // Hand is a stored hand as its player may replay it.
@@ -323,8 +325,9 @@ func (s *Store) Get(ctx context.Context, user string, id int64) (*Hand, error) {
 	_ = json.Unmarshal([]byte(results), &h.Results)
 	_ = json.Unmarshal([]byte(hole), &h.YourCards)
 	h.EndedAt = time.UnixMilli(at).UTC()
-	rows, err := s.db.QueryContext(ctx, `SELECT seat, name, start_stack, end_stack, won FROM hand_players
-		WHERE hand_id = ? ORDER BY seat`, id)
+	rows, err := s.db.QueryContext(ctx, `SELECT p.seat, p.name, p.start_stack, p.end_stack, p.won,
+		COALESCE(u.kind = 'agent', 0) FROM hand_players p LEFT JOIN users u ON u.id = p.user_id
+		WHERE p.hand_id = ? ORDER BY p.seat`, id)
 	if err != nil {
 		return nil, err
 	}
@@ -332,7 +335,7 @@ func (s *Store) Get(ctx context.Context, user string, id int64) (*Hand, error) {
 	h.Seats = []Seat{}
 	for rows.Next() {
 		var st Seat
-		if err := rows.Scan(&st.Seat, &st.Name, &st.StartStack, &st.EndStack, &st.Won); err != nil {
+		if err := rows.Scan(&st.Seat, &st.Name, &st.StartStack, &st.EndStack, &st.Won, &st.Agent); err != nil {
 			return nil, err
 		}
 		h.Seats = append(h.Seats, st)

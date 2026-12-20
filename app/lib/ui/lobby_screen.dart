@@ -115,7 +115,7 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
                                 if (t.settings.isSng) l.kindSng,
                                 l.blinds(t.settings.smallBlind, t.settings.bigBlind),
                                 l.stackLabel(t.settings.startingStack),
-                                if (t.players.isNotEmpty) t.players.join(', '),
+                                if (t.players.isNotEmpty) lobbyPlayers(l, t),
                               ].join(' \u00b7 '),
                             ),
                             onTap: () => context.go('/table/${t.id}'),
@@ -354,3 +354,8 @@ class _CreateTableDialogState extends State<CreateTableDialog> {
     );
   }
 }
+
+/// The player names of a lobby entry, AI agents marked with the agent badge text.
+String lobbyPlayers(AppLocalizations l, TableEntry t) => [
+      for (var i = 0; i < t.players.length; i++) t.isAgent(i) ? '${t.players[i]} (${l.agentBadge})' : t.players[i],
+    ].join(', ');

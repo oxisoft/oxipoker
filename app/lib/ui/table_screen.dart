@@ -341,6 +341,7 @@ class Standings extends StatelessWidget {
                         child: p.place == 1 ? const Icon(Icons.emoji_events, color: _gold, size: 20) : const SizedBox.shrink(),
                       ),
                       Text(l.placeLine(p.place, p.name), key: Key('place-${p.place}')),
+                      if (p.agent) const AgentBadge(),
                     ],
                   ),
                 ),

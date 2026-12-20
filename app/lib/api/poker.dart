@@ -74,6 +74,7 @@ class TableEntry {
     required this.settings,
     this.taken = 0,
     this.players = const [],
+    this.agents = const [],
     this.handNo = 0,
   });
 
@@ -82,7 +83,12 @@ class TableEntry {
   final TableSettings settings;
   final int taken;
   final List<String> players;
+
+  /// Parallel to [players]: true where that player is an AI agent.
+  final List<bool> agents;
   final int handNo;
+
+  bool isAgent(int i) => i < agents.length && agents[i];
 
   factory TableEntry.fromJson(Map<String, dynamic> j) => TableEntry(
     id: j['id'] as String,
@@ -90,6 +96,7 @@ class TableEntry {
     settings: TableSettings.fromJson(j['settings'] as Map<String, dynamic>),
     taken: _int(j['taken']),
     players: (j['players'] as List?)?.cast<String>() ?? const [],
+    agents: (j['agents'] as List?)?.map((e) => e == true).toList() ?? const [],
     handNo: _int(j['hand_no']),
   );
 }
@@ -266,13 +273,15 @@ class HandView {
 }
 
 class SngPlace {
-  const SngPlace(this.place, this.name, [this.user = '']);
+  const SngPlace(this.place, this.name, [this.user = '', this.agent = false]);
 
   final int place;
   final String name;
   final String user;
+  final bool agent;
 
-  factory SngPlace.fromJson(Map<String, dynamic> j) => SngPlace(_int(j['place']), j['name'] as String? ?? '', j['user'] as String? ?? '');
+  factory SngPlace.fromJson(Map<String, dynamic> j) =>
+      SngPlace(_int(j['place']), j['name'] as String? ?? '', j['user'] as String? ?? '', j['agent'] == true);
 }
 
 /// The sit-and-go part of a table view. The server runs the clock; the app
@@ -424,13 +433,14 @@ class HandSummary {
 }
 
 class ReplaySeat {
-  const ReplaySeat({required this.seat, required this.name, this.startStack = 0, this.endStack = 0, this.won = 0});
+  const ReplaySeat({required this.seat, required this.name, this.startStack = 0, this.endStack = 0, this.won = 0, this.agent = false});
 
   final int seat;
   final String name;
   final int startStack;
   final int endStack;
   final int won;
+  final bool agent;
 
   factory ReplaySeat.fromJson(Map<String, dynamic> j) => ReplaySeat(
     seat: _int(j['seat']),
@@ -438,6 +448,7 @@ class ReplaySeat {
     startStack: _int(j['start_stack']),
     endStack: _int(j['end_stack']),
     won: _int(j['won']),
+    agent: j['agent'] == true,
   );
 }
 

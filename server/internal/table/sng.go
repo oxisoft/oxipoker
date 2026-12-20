@@ -67,6 +67,7 @@ type Place struct {
 	Place int    `json:"place"`
 	User  string `json:"user,omitempty"`
 	Name  string `json:"name"`
+	Agent bool   `json:"agent,omitempty"` // an AI agent
 }
 
 // Sng is the sit-and-go part of a table's state.
@@ -207,13 +208,13 @@ func (a *actor) eliminate() {
 	slices.SortFunc(out, func(x, y int) int { return cmp.Compare(start[y], start[x]) })
 	for k, i := range out {
 		p := a.st.Seats[i]
-		g.Places = append(g.Places, Place{Place: alive + k + 1, User: p.User, Name: p.Name})
+		g.Places = append(g.Places, Place{Place: alive + k + 1, User: p.User, Name: p.Name, Agent: p.Agent})
 		a.st.Seats[i] = nil
 	}
 	if alive == 1 {
 		for _, p := range a.st.Seats {
 			if p != nil {
-				g.Places = append(g.Places, Place{Place: 1, User: p.User, Name: p.Name})
+				g.Places = append(g.Places, Place{Place: 1, User: p.User, Name: p.Name, Agent: p.Agent})
 			}
 		}
 		g.Phase = PhaseFinished

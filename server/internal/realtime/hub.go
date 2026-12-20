@@ -207,16 +207,18 @@ type LobbyTable struct {
 	Settings table.Settings `json:"settings"`
 	Taken    int            `json:"taken"`
 	Players  []string       `json:"players"` // display names in seat order
+	Agents   []bool         `json:"agents"`  // parallel to Players: true for an AI agent
 	HandNo   int            `json:"hand_no"`
 }
 
 // Summary is the lobby entry of a snapshot.
 func Summary(s table.State) LobbyTable {
-	lt := LobbyTable{ID: s.ID, Host: s.Host, Settings: s.Settings, HandNo: s.HandNo, Players: []string{}}
+	lt := LobbyTable{ID: s.ID, Host: s.Host, Settings: s.Settings, HandNo: s.HandNo, Players: []string{}, Agents: []bool{}}
 	for _, p := range s.Seats {
 		if p != nil {
 			lt.Taken++
 			lt.Players = append(lt.Players, p.Name)
+			lt.Agents = append(lt.Agents, p.Agent)
 		}
 	}
 	return lt
