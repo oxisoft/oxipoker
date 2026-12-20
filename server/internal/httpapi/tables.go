@@ -32,6 +32,7 @@ type gameAPI struct {
 	media  media.Config
 	// agentLimit rate-limits the agent API per token.
 	agentLimit *agentLimiter
+	agentMux   chi.Router
 }
 
 func newGameAPI(a *authAPI, opt Options) *gameAPI {
@@ -39,6 +40,7 @@ func newGameAPI(a *authAPI, opt Options) *gameAPI {
 	if opt.Media {
 		g.media = opt.LiveKit
 	}
+	g.agentMux = g.agentHandlers()
 	g.rt = &realtime.Server{Hub: opt.Hub, Tables: opt.Tables, PingEvery: opt.PingEvery, Blocks: a.acc.BlockedIDs}
 	return g
 }

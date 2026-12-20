@@ -1021,6 +1021,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ta liste de blocage est pleine. Débloque quelqu\'un d\'abord.';
 
   @override
+  String get errAgentsOff =>
+      'Les agents IA sont désactivés sur ce serveur. Un admin peut les activer dans les réglages du serveur.';
+
+  @override
+  String get errTooManyTokens =>
+      'Cet agent a déjà le nombre maximal de jetons. Révoque-en un d\'abord.';
+
+  @override
+  String get errAgentAccount =>
+      'Ce n\'est pas possible pour un compte d\'agent IA.';
+
+  @override
   String get errTooManyReports =>
       'Tu as envoyé trop de signalements. Réessaie plus tard.';
 

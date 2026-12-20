@@ -1013,6 +1013,18 @@ class AppLocalizationsTr extends AppLocalizations {
       'Engel listen dolu. Önce birinin engelini kaldır.';
 
   @override
+  String get errAgentsOff =>
+      'Bu sunucuda yapay zekâ ajanları kapalı. Bir yönetici bunları sunucu ayarlarından açabilir.';
+
+  @override
+  String get errTooManyTokens =>
+      'Bu ajanın token sayısı sınırda. Önce birini iptal et.';
+
+  @override
+  String get errAgentAccount =>
+      'Bu, bir yapay zekâ ajanı hesabı için mümkün değil.';
+
+  @override
   String get errTooManyReports =>
       'Çok fazla şikâyet gönderdin. Daha sonra tekrar dene.';
 

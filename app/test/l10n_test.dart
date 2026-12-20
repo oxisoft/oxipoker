@@ -22,12 +22,14 @@ class MemoryLocaleStore implements LocaleStore {
   Future<void> save(String? c) async => code = c;
 }
 
-/// Error codes the HTTP API can send: every writeError(..., "code") in the server.
+/// Error codes the HTTP API can send to the app: every writeError(..., "code") in the server,
+/// except the agent API and MCP (agentapi.go, mcp.go), which only agent tokens reach.
 Set<String> serverHttpCodes() {
   final re = RegExp(r'writeError\([^,]+,[^,]+,\s*"([a-z_]+)"\)');
   final codes = <String>{};
   for (final f in Directory('../server/internal').listSync(recursive: true)) {
-    if (f is File && f.path.endsWith('.go') && !f.path.endsWith('_test.go')) {
+    if (f is File && f.path.endsWith('.go') && !f.path.endsWith('_test.go') &&
+        !f.path.endsWith('/agentapi.go') && !f.path.endsWith('/mcp.go')) {
       codes.addAll(re.allMatches(f.readAsStringSync()).map((m) => m.group(1)!));
     }
   }

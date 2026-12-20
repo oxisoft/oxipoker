@@ -1009,6 +1009,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your block list is full. Unblock someone first.';
 
   @override
+  String get errAgentsOff =>
+      'AI agents are switched off on this server. An admin can turn them on in the server settings.';
+
+  @override
+  String get errTooManyTokens =>
+      'This agent has the most tokens it may have. Revoke one first.';
+
+  @override
+  String get errAgentAccount => 'That is not possible for an AI agent account.';
+
+  @override
   String get errTooManyReports =>
       'You have sent too many reports. Try again later.';
 

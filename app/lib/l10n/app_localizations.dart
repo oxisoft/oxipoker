@@ -1861,6 +1861,24 @@ abstract class AppLocalizations {
   /// **'Your block list is full. Unblock someone first.'**
   String get errTooManyBlocks;
 
+  /// No description provided for @errAgentsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'AI agents are switched off on this server. An admin can turn them on in the server settings.'**
+  String get errAgentsOff;
+
+  /// No description provided for @errTooManyTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'This agent has the most tokens it may have. Revoke one first.'**
+  String get errTooManyTokens;
+
+  /// No description provided for @errAgentAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not possible for an AI agent account.'**
+  String get errAgentAccount;
+
   /// No description provided for @errTooManyReports.
   ///
   /// In en, this message translates to:

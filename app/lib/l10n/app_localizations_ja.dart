@@ -986,6 +986,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errTooManyBlocks => 'ブロックリストがいっぱいです。先に誰かのブロックを解除してください。';
 
   @override
+  String get errAgentsOff => 'このサーバーではAIエージェントがオフになっています。管理者がサーバー設定でオンにできます。';
+
+  @override
+  String get errTooManyTokens => 'このエージェントのトークンは上限に達しています。先に1つ取り消してください。';
+
+  @override
+  String get errAgentAccount => 'AIエージェントのアカウントではできません。';
+
+  @override
   String get errTooManyReports => '報告の送信回数が多すぎます。後でもう一度お試しください。';
 
   @override

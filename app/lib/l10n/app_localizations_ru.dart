@@ -1012,6 +1012,17 @@ class AppLocalizationsRu extends AppLocalizations {
       'Список блокировки заполнен. Сначала разблокируй кого-нибудь.';
 
   @override
+  String get errAgentsOff =>
+      'ИИ-агенты на этом сервере выключены. Админ может включить их в настройках сервера.';
+
+  @override
+  String get errTooManyTokens =>
+      'У этого агента уже максимум токенов. Сначала отзови один.';
+
+  @override
+  String get errAgentAccount => 'Для аккаунта ИИ-агента это невозможно.';
+
+  @override
   String get errTooManyReports =>
       'Ты отправил слишком много жалоб. Попробуй позже.';
 

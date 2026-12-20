@@ -1024,6 +1024,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Blockliste ist voll. Gib zuerst jemanden frei.';
 
   @override
+  String get errAgentsOff =>
+      'KI-Agenten sind auf diesem Server ausgeschaltet. Ein Admin kann sie in den Servereinstellungen einschalten.';
+
+  @override
+  String get errTooManyTokens =>
+      'Dieser Agent hat schon die höchste Zahl an Tokens. Widerrufe zuerst eines.';
+
+  @override
+  String get errAgentAccount =>
+      'Das ist für ein KI-Agentenkonto nicht möglich.';
+
+  @override
   String get errTooManyReports =>
       'Du hast zu viele Meldungen gesendet. Versuch es später noch mal.';
 

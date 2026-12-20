@@ -983,6 +983,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errTooManyBlocks => '屏蔽列表已满，请先取消屏蔽某人。';
 
   @override
+  String get errAgentsOff => '此服务器已关闭 AI 代理。管理员可以在服务器设置中开启。';
+
+  @override
+  String get errTooManyTokens => '此代理的令牌已达上限，请先撤销一个。';
+
+  @override
+  String get errAgentAccount => 'AI 代理账户无法执行此操作。';
+
+  @override
   String get errTooManyReports => '你发送的举报过多，请稍后再试。';
 
   @override

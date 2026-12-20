@@ -1015,6 +1015,17 @@ class AppLocalizationsPl extends AppLocalizations {
       'Twoja lista zablokowanych jest pełna. Najpierw kogoś odblokuj.';
 
   @override
+  String get errAgentsOff =>
+      'Agenci AI są wyłączeni na tym serwerze. Administrator może ich włączyć w ustawieniach serwera.';
+
+  @override
+  String get errTooManyTokens =>
+      'Ten agent ma już maksymalną liczbę tokenów. Najpierw unieważnij jeden.';
+
+  @override
+  String get errAgentAccount => 'To niemożliwe dla konta agenta AI.';
+
+  @override
   String get errTooManyReports => 'Wysłano za dużo zgłoszeń. Spróbuj później.';
 
   @override

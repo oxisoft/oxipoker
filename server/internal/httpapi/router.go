@@ -66,6 +66,7 @@ func NewRouter(opt Options) http.Handler {
 	r.Use(middleware.Recoverer)
 	r.Use(securityHeaders(opt))
 
+	var mcp *gameAPI // the MCP endpoint for agents, when the game is on
 	r.Route("/api/v1", func(api chi.Router) {
 		// No timeout on the whole tree: the WebSocket outlives any request.
 		api.With(middleware.Timeout(30*time.Second)).Get("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -102,11 +103,16 @@ func NewRouter(opt Options) http.Handler {
 				api.With(a.authenticate, requireUser).Get("/ws", game.ws)
 				// Agent tokens only; no cookies, so no origin check.
 				api.Route("/agent", game.agentRoutes)
+				mcp = game
 				// Signed by LiveKit, not sent by a browser: outside the origin check.
 				api.With(middleware.Timeout(30*time.Second)).Post("/media/webhook", game.mediaWebhook)
 			}
 		}
 	})
+
+	if mcp != nil {
+		r.With(mcp.agentAuthenticate).Handle("/mcp", http.HandlerFunc(mcp.serveMCP))
+	}
 
 	apps := opt.AndroidApps
 	if apps == nil {

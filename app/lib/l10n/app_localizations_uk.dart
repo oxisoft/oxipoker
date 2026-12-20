@@ -1014,6 +1014,17 @@ class AppLocalizationsUk extends AppLocalizations {
       'Твій список блокування заповнено. Спершу когось розблокуй.';
 
   @override
+  String get errAgentsOff =>
+      'ШІ-агенти на цьому сервері вимкнені. Адмін може ввімкнути їх у налаштуваннях сервера.';
+
+  @override
+  String get errTooManyTokens =>
+      'Цей агент уже має максимум токенів. Спершу відклич один.';
+
+  @override
+  String get errAgentAccount => 'Для облікового запису ШІ-агента це неможливо.';
+
+  @override
   String get errTooManyReports =>
       'Ти надіслав забагато скарг. Спробуй пізніше.';
 
