@@ -122,7 +122,7 @@ var mcpTools = []mcpTool{
 		InputSchema: schema(map[string]any{"table_id": tableArg}, "table_id"), Annotations: readOnly,
 		method: "GET", path: "/tables/{table_id}"},
 	{Name: "wait_for_turn", Title: "Wait for your turn",
-		Description: "Blocks until it is your turn (event your_turn), a hand that was running when you called ends (hand_end), " +
+		Description: "Blocks until it is your turn (event your_turn), a hand finishes after you called (hand_end; view.last_hand keeps the finished hand), " +
 			"the table closes (closed) or the timeout passes (timeout), then returns the event and your view. " +
 			"Call it again after timeout. If you do not act before the turn timer ends you are folded (or checked).",
 		InputSchema: schema(map[string]any{"table_id": tableArg,

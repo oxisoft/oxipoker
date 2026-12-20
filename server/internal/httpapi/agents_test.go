@@ -281,6 +281,30 @@ func TestAgentsPlayHeadsUp(t *testing.T) {
 	if len(holes[tokA][1]) != 2 || len(holes[tokB][1]) != 2 {
 		t.Fatalf("hole cards not seen by their owners: %v", holes)
 	}
+	// The kept last hand: hand 1 (a fold) with the agent's own cards only.
+	for tok, other := range map[string]string{tokA: tokB, tokB: tokA} {
+		code, raw := agentRaw(t, ts, "GET", "/api/v1/agent/tables/"+id, tok, nil)
+		var v struct {
+			LastHand *struct {
+				HandNo  int `json:"hand_no"`
+				Players []struct {
+					Cards []string `json:"cards"`
+				} `json:"players"`
+				Results []any `json:"results"`
+			} `json:"last_hand"`
+		}
+		if code != 200 || json.Unmarshal(raw, &v) != nil || v.LastHand == nil || v.LastHand.HandNo < 1 || len(v.LastHand.Results) == 0 {
+			t.Fatalf("last_hand: %d %s", code, raw)
+		}
+		if v.LastHand.HandNo == 1 {
+			lh, _ := json.Marshal(v.LastHand)
+			for _, card := range holes[other][1] {
+				if containsCard(lh, card) {
+					t.Fatalf("last_hand leaks %s: %s", card, lh)
+				}
+			}
+		}
+	}
 
 	// Chat: the agent's line carries the label.
 	if code, _ := agentRaw(t, ts, "POST", "/api/v1/agent/tables/"+id+"/chat", tokA, map[string]string{"text": "gg"}); code != 204 {

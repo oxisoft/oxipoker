@@ -14,6 +14,7 @@ import (
 // player: only the viewer's own hole cards and cards shown at showdown.
 func checkViews(t *testing.T, s State, viewers []string) {
 	t.Helper()
+	checkLastHand(t, s, viewers)
 	if s.Hand == nil {
 		return
 	}
@@ -52,6 +53,80 @@ func checkViews(t *testing.T, s State, viewers []string) {
 			}
 		}
 	}
+}
+
+// checkLastHand is checkViews for the kept last hand.
+func checkLastHand(t *testing.T, s State, viewers []string) {
+	t.Helper()
+	l := s.Last
+	if l == nil {
+		return
+	}
+	shown := map[int]bool{}
+	for _, e := range l.Hand.Events() {
+		if e.Kind == engine.EvShow {
+			shown[e.Seat] = true
+		}
+	}
+	for _, u := range viewers {
+		v := s.LastHandFor(u)
+		if v == nil || v.HandNo != l.No || len(v.Results) == 0 {
+			t.Fatalf("last hand view for %s: %+v", u, v)
+		}
+		b, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		js := string(b)
+		for _, p := range l.Hand.Players() {
+			own := l.Users[p.Seat] == u
+			if own && len(p.Hole) == 2 && !strings.Contains(js, `"`+p.Hole[0].String()+`"`) {
+				t.Fatalf("own last-hand cards missing for %s: %s", u, js)
+			}
+			if own || shown[p.Seat] {
+				continue
+			}
+			for _, c := range p.Hole {
+				if strings.Contains(js, `"`+c.String()+`"`) {
+					t.Fatalf("viewer %s sees %s of seat %d in the last hand: %s", u, c, p.Seat, js)
+				}
+			}
+		}
+	}
+}
+
+func TestLastHandOutlivesThePause(t *testing.T) {
+	tb := newTable(t, settings(), Options{Pause: time.Millisecond})
+	_ = tb.Sit("a", "Ann", 0)
+	_ = tb.Sit("b", "Bob", 1)
+	s := waitFor(t, tb, "hand", handRunning)
+	if s.LastHandFor("a") != nil {
+		t.Fatal("last hand before any hand ended")
+	}
+	l, _ := s.Hand.Legal()
+	if err := tb.Act(s.HandUsers[l.Seat], engine.Action{Kind: engine.Fold}); err != nil {
+		t.Fatal(err)
+	}
+	s = waitFor(t, tb, "hand 2", func(s State) bool { return s.HandNo == 2 && s.Hand != nil && !s.Hand.Done() })
+	folder := s.Last.Users[l.Seat]
+	for _, u := range []string{"a", "b", "spectator"} {
+		v := s.LastHandFor(u)
+		if v == nil || v.HandNo != 1 || len(v.Results) != 1 || len(v.Players) != 2 {
+			t.Fatalf("last hand for %s: %+v", u, v)
+		}
+		for _, p := range v.Players {
+			if mine := p.User == u; mine != (len(p.Cards) == 2) {
+				t.Fatalf("viewer %s, seat %d cards %v", u, p.Seat, p.Cards)
+			}
+			if p.Folded != (p.User == folder) {
+				t.Fatalf("folded flag wrong: %+v", p)
+			}
+		}
+		if (u == "spectator") != (v.YourSeat < 0) {
+			t.Fatalf("your_seat %d for %s", v.YourSeat, u)
+		}
+	}
+	checkLastHand(t, s, []string{"a", "b", "spectator"})
 }
 
 func TestViewsNeverLeakHiddenCards(t *testing.T) {

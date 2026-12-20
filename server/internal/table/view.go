@@ -112,6 +112,73 @@ func (s State) ViewFor(user string) View {
 	return v
 }
 
+// LastHandView is a viewer's view of the most recently finished hand: what
+// the viewer saw at its end, nothing more.
+type LastHandView struct {
+	HandNo   int                `json:"hand_no"`
+	YourSeat int                `json:"your_seat"` // -1 when the viewer was not dealt in
+	Board    []engine.Card      `json:"board"`
+	Button   int                `json:"button"`
+	SB       int                `json:"sb"`
+	BB       int                `json:"bb"`
+	Players  []LastHandPlayer   `json:"players"`
+	Events   []engine.Event     `json:"events"`
+	Results  []engine.PotResult `json:"results"`
+}
+
+// LastHandPlayer is one player dealt into the last hand.
+type LastHandPlayer struct {
+	Seat   int           `json:"seat"`
+	User   string        `json:"user"`
+	Stack  int64         `json:"stack"` // after the hand
+	Folded bool          `json:"folded,omitempty"`
+	Cards  []engine.Card `json:"cards,omitempty"` // own cards, or shown at showdown
+}
+
+// LastHandFor builds user's view of the last finished hand, nil when none.
+func (s State) LastHandFor(user string) *LastHandView {
+	l := s.Last
+	if l == nil || l.Hand == nil {
+		return nil
+	}
+	v := &LastHandView{HandNo: l.No, YourSeat: -1, Board: l.Hand.Board(), Button: l.Pos.Button,
+		SB: l.Pos.SB, BB: l.Pos.BB, Players: []LastHandPlayer{}, Events: []engine.Event{}, Results: l.Hand.Results()}
+	if l.Pos.SBDead {
+		v.SB = -1
+	}
+	for seat, u := range l.Users {
+		if u == user {
+			v.YourSeat = seat
+		}
+	}
+	shown := map[int][]engine.Card{}
+	for _, e := range l.Hand.Events() {
+		switch e.Kind {
+		case engine.EvHole:
+			if e.Seat != v.YourSeat || v.YourSeat < 0 {
+				continue // another player's cards: never sent
+			}
+		case engine.EvShow:
+			shown[e.Seat] = e.Cards
+		}
+		v.Events = append(v.Events, e)
+	}
+	for _, p := range l.Hand.Players() {
+		lp := LastHandPlayer{Seat: p.Seat, User: l.Users[p.Seat], Stack: p.Stack, Folded: p.Folded}
+		switch {
+		case p.Seat == v.YourSeat:
+			lp.Cards = p.Hole
+		case shown[p.Seat] != nil:
+			lp.Cards = shown[p.Seat]
+		}
+		v.Players = append(v.Players, lp)
+	}
+	if v.Results == nil {
+		v.Results = []engine.PotResult{}
+	}
+	return v
+}
+
 // userOf is the user dealt into seat in the current hand.
 func (s State) userOf(seat int) string {
 	if s.HandUsers == nil {

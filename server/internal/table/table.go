@@ -110,6 +110,17 @@ type State struct {
 	Version   uint64            `json:"version"`
 	Closed    bool              `json:"closed,omitempty"`
 	Sng       *Sng              `json:"sng,omitempty"` // only on sit-and-go tables
+	// Last is the most recently finished hand. It outlives the pause, so a
+	// slow agent can still read how a hand ended. Never mutated once set.
+	Last *FinishedHand `json:"-"`
+}
+
+// FinishedHand is a finished hand kept for the views.
+type FinishedHand struct {
+	No    int
+	Hand  *engine.Hand
+	Users map[int]string // seat -> user dealt in
+	Pos   engine.Positions
 }
 
 // HandDone is passed to the OnHandDone hook when a hand is over.
@@ -592,6 +603,9 @@ func (a *actor) endHand() {
 		}
 		a.opt.OnHandDone(HandDone{TableID: a.st.ID, TableName: a.st.Settings.Name, HandNo: a.st.HandNo,
 			Hand: a.st.Hand.Clone(), Users: maps.Clone(a.users), Names: names, Config: a.cfg})
+	}
+	if a.st.Hand != nil && a.st.Pos != nil {
+		a.st.Last = &FinishedHand{No: a.st.HandNo, Hand: a.st.Hand.Clone(), Users: maps.Clone(a.users), Pos: *a.st.Pos}
 	}
 	for i, p := range a.st.Seats {
 		if p == nil {

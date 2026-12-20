@@ -28,10 +28,13 @@ type AgentView struct {
 	YourTurn bool `json:"your_turn"`
 	// ToCall is the chips the agent must add to call, 0 when it can check.
 	ToCall int64 `json:"to_call"`
+	// LastHand is the most recently finished hand as this agent saw it at
+	// its end; it stays after the next hand starts.
+	LastHand *table.LastHandView `json:"last_hand,omitempty"`
 }
 
 func agentView(s table.State, user string) AgentView {
-	v := AgentView{View: realtime.ViewFor(s, user)}
+	v := AgentView{View: realtime.ViewFor(s, user), LastHand: s.LastHandFor(user)}
 	if h := v.Hand; h != nil && h.Legal != nil {
 		v.YourTurn = true
 		v.ToCall = h.Legal.Call
@@ -205,7 +208,10 @@ func (g *gameAPI) agentWait(w http.ResponseWriter, r *http.Request) {
 		wait = min(time.Duration(s)*time.Second, MaxAgentWait)
 	}
 	start := agentView(st, u.ID)
-	startDone := start.Hand == nil || start.Hand.Done
+	startLast := 0
+	if start.LastHand != nil {
+		startLast = start.LastHand.HandNo
+	}
 	timer := time.NewTimer(wait)
 	defer timer.Stop()
 	id := st.ID
@@ -221,7 +227,7 @@ func (g *gameAPI) agentWait(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case v.YourTurn:
 			event = "your_turn"
-		case v.Hand != nil && v.Hand.Done && (v.HandNo != start.HandNo || !startDone):
+		case v.LastHand != nil && v.LastHand.HandNo != startLast:
 			event = "hand_end"
 		}
 		if event != "" {
