@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/oxisoft/oxipoker/server/internal/accounts"
 )
 
@@ -360,5 +362,47 @@ func TestAgentLimiter(t *testing.T) {
 	}
 	if l.allowChat("u") {
 		t.Fatal("chat not limited")
+	}
+}
+
+// TestAgentTokenOnEveryRoute walks every route of the router: outside the
+// agent API and MCP, an agent token must never get more than no token at all
+// (a refusal may differ: 401 for the token, 403 bad_origin for a cookieless write).
+func TestAgentTokenOnEveryRoute(t *testing.T) {
+	ts := newGameServer(t)
+	alex := signinAs(t, ts, "alex", "long enough pw")
+	ts.do(t, nil, req{method: "PATCH", path: "/api/v1/admin/settings", token: alex, body: map[string]any{"agents": true}})
+	_, tok := newAgentWithToken(t, ts, alex, "walker", "alex")
+	routes, ok := ts.Config.Handler.(chi.Routes)
+	if !ok {
+		t.Fatal("router is not a chi router")
+	}
+	param := regexp.MustCompile(`\{[^}]*\}|\*`)
+	n := 0
+	err := chi.Walk(routes, func(method, route string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {
+		if strings.HasPrefix(route, "/api/v1/agent/") || strings.HasPrefix(route, "/mcp") {
+			return nil
+		}
+		path := param.ReplaceAllString(route, "x")
+		withTok, b1 := agentRaw(t, ts, method, path, tok, map[string]any{})
+		anon, b2 := agentRaw(t, ts, method, path, "", map[string]any{})
+		n++
+		if withTok == http.StatusTooManyRequests || anon == http.StatusTooManyRequests {
+			return nil
+		}
+		refused := func(c int) bool { return c == http.StatusUnauthorized || c == http.StatusForbidden }
+		if refused(anon) && refused(withTok) {
+			return nil
+		}
+		if withTok != anon {
+			t.Errorf("%s %s: agent token %d %s, no token %d %s", method, route, withTok, b1, anon, b2)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n < 50 {
+		t.Fatalf("walked only %d routes", n)
 	}
 }
