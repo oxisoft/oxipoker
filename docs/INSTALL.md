@@ -47,7 +47,7 @@ docker compose ps                         # STATUS shows (healthy) after about 1
 curl -s http://127.0.0.1:8080/api/v1/health
 ```
 
-The health answer looks like `{"status":"ok","version":"1.0.0","api":1,"webapp":true,"media":false,"database":"ok"}`. The server listens on `127.0.0.1:8080` only; the next step puts HTTPS in front of it. Another port: set `OXIPOKER_PORT` in `.env`.
+The health answer looks like `{"status":"ok","version":"1.0.0","api":1,"webapp":true,"media":false,"database":"ok","agents":false}`. The server listens on `127.0.0.1:8080` only; the next step puts HTTPS in front of it. Another port: set `OXIPOKER_PORT` in `.env`.
 
 ## HTTPS
 

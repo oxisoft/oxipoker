@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/poker.dart';
 import '../l10n/app_localizations.dart';
+import '../media/call.dart';
 import '../state/realtime.dart';
 import '../state/session.dart';
 import 'common.dart';
@@ -33,7 +34,11 @@ class _LobbyScreenState extends ConsumerState<LobbyScreen> {
   }
 
   Future<void> _create() async {
-    final s = await showDialog<TableSettings>(context: context, builder: (_) => const CreateTableDialog());
+    // Fresh each time: an admin may have switched agents on or off meanwhile.
+    ref.invalidate(serverInfoProvider);
+    final agents = await ref.read(serverInfoProvider.future).then((i) => i.agents, onError: (_) => false);
+    if (!mounted) return;
+    final s = await showDialog<TableSettings>(context: context, builder: (_) => CreateTableDialog(agents: agents));
     if (s == null || !mounted) return;
     final t = await guard(context, ref, () => ref.read(sessionProvider.notifier).api().createTable(s));
     if (t != null && mounted) context.go('/table/${t.id}');
@@ -157,7 +162,10 @@ class LinkBanner extends StatelessWidget {
 }
 
 class CreateTableDialog extends StatefulWidget {
-  const CreateTableDialog({super.key});
+  const CreateTableDialog({super.key, this.agents = false});
+
+  /// Offer "Allow AI agents": only when the server has agents on.
+  final bool agents;
 
   @override
   State<CreateTableDialog> createState() => _CreateTableDialogState();
@@ -342,13 +350,14 @@ class _CreateTableDialogState extends State<CreateTableDialog> {
               value: _spectators,
               onChanged: (v) => setState(() => _spectators = v),
             ),
-            SwitchListTile(
-              key: const Key('table-agents'),
-              contentPadding: EdgeInsets.zero,
-              title: Text(l.allowAgents),
-              value: _agents,
-              onChanged: (v) => setState(() => _agents = v),
-            ),
+            if (widget.agents)
+              SwitchListTile(
+                key: const Key('table-agents'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.allowAgents),
+                value: _agents,
+                onChanged: (v) => setState(() => _agents = v),
+              ),
             if (_agents)
               TextField(
                 key: const Key('table-agent-time'),

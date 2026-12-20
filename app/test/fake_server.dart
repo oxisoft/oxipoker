@@ -50,6 +50,9 @@ class FakeServer {
   /// Whether the server says it has voice and video.
   bool media = false;
 
+  /// What /health says about AI agents.
+  bool agentsOn = true;
+
   /// Users the media-token endpoint refuses (not at the table or removed).
   final mediaRefused = <String>{};
   final blocked = <String>[];
@@ -73,7 +76,7 @@ class FakeServer {
     final me = signedIn == null ? null : users[signedIn];
     switch ('${req.method} $path') {
       case 'GET /health':
-        return _json(200, {'status': 'ok', 'version': 'test', 'media': media});
+        return _json(200, {'status': 'ok', 'version': 'test', 'media': media, 'agents': agentsOn});
       case 'POST /tables/t1/media-token':
         if (!media) return _err(404, 'media_off');
         if (me == null) return _err(401, 'unauthorized');

@@ -234,9 +234,18 @@ void main() {
     expect(f.tables.single['settings'].containsKey('agent_time'), isFalse);
     expect(hub.ofType('watch').last['table'], 't9');
 
-    // Agents allowed: the agent time bank field appears and is checked.
+    // Server without agents: the switch is not offered at all.
     await tester.tap(find.byKey(const Key('back-lobby')));
     await tester.pumpAndSettle();
+    f.agentsOn = false;
+    await tester.tap(find.byKey(const Key('create-table')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('table-agents')), findsNothing);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    // Agents allowed: the agent time bank field appears and is checked.
+    f.agentsOn = true;
     await tester.tap(find.byKey(const Key('create-table')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('table-agent-time')), findsNothing);

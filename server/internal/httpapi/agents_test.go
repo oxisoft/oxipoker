@@ -81,6 +81,14 @@ func TestAgentsOffByDefault(t *testing.T) {
 	if res, _ := ts.do(t, nil, req{method: "POST", path: "/api/v1/tables", token: alex, body: body}); res.StatusCode != 400 {
 		t.Fatalf("table allowing agents on a server without agents: %d", res.StatusCode)
 	}
+	// Health tells the app whether to offer "Allow AI agents" at all.
+	if _, out := ts.do(t, nil, req{method: "GET", path: "/api/v1/health"}); out["agents"] != false {
+		t.Fatalf("health with agents off: %v", out)
+	}
+	ts.do(t, nil, req{method: "PATCH", path: "/api/v1/admin/settings", token: alex, body: map[string]any{"agents": true}})
+	if _, out := ts.do(t, nil, req{method: "GET", path: "/api/v1/health"}); out["agents"] != true {
+		t.Fatalf("health with agents on: %v", out)
+	}
 }
 
 func TestAgentTokenScope(t *testing.T) {

@@ -57,6 +57,8 @@ type Health struct {
 	WebApp   bool   `json:"webapp"`
 	Media    bool   `json:"media"`
 	Database string `json:"database"`
+	// Agents is true when tables may allow AI agents (game on, admin setting on).
+	Agents bool `json:"agents"`
 }
 
 // NewRouter returns the server's root handler.
@@ -76,6 +78,9 @@ func NewRouter(opt Options) http.Handler {
 				h.Database = "ok"
 				if err := opt.Store.Ping(r.Context()); err != nil {
 					h.Status, h.Database, code = "degraded", "error", http.StatusServiceUnavailable
+				} else if opt.Accounts != nil && opt.Tables != nil && opt.Hub != nil {
+					v, err := opt.Store.Setting(r.Context(), settingAgents, "off")
+					h.Agents = err == nil && v == "on"
 				}
 			}
 			writeJSON(w, code, h)

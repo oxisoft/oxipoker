@@ -5,10 +5,13 @@ DateTime? _time(Object? v) => v is String ? DateTime.tryParse(v)?.toLocal() : nu
 
 /// Server health as reported by GET /api/v1/health.
 class ServerInfo {
-  const ServerInfo({required this.version, required this.media, this.api = 0});
+  const ServerInfo({required this.version, required this.media, this.api = 0, this.agents = false});
 
   final String version;
   final bool media;
+
+  /// True when tables on this server may allow AI agents.
+  final bool agents;
 
   /// API level of the server; 0 for servers older than 1.0, which did not send it.
   final int api;
@@ -19,7 +22,8 @@ class ServerInfo {
   factory ServerInfo.fromJson(Map<String, dynamic> j) => ServerInfo(
       version: j['version'] as String? ?? '?',
       media: j['media'] as bool? ?? false,
-      api: (j['api'] as num?)?.toInt() ?? 0);
+      api: (j['api'] as num?)?.toInt() ?? 0,
+      agents: j['agents'] as bool? ?? false);
 }
 
 /// The app's version, set by release builds with --dart-define=APP_VERSION=1.2.3.
