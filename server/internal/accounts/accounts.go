@@ -33,6 +33,9 @@ type User struct {
 	Username           string     `json:"username"`
 	DisplayName        string     `json:"display_name"`
 	IsAdmin            bool       `json:"is_admin"`
+	Kind               string     `json:"kind"`                  // KindHuman or KindAgent, fixed at creation
+	OwnerID            string     `json:"owner_id,omitempty"`    // agents: the human who brought it
+	Description        string     `json:"description,omitempty"` // agents: what it is
 	Avatar             string     `json:"avatar,omitempty"`
 	Theme              string     `json:"theme"`
 	CardBack           string     `json:"card_back"` // "" = the server default
@@ -41,6 +44,9 @@ type User struct {
 	DisabledAt         *time.Time `json:"disabled_at,omitempty"`
 	PasswordHash       string     `json:"-"`
 }
+
+// IsAgent reports whether the account is an AI agent.
+func (u *User) IsAgent() bool { return u.Kind == KindAgent }
 
 // Disabled reports whether the account is disabled.
 func (u *User) Disabled() bool { return u.DisabledAt != nil }
@@ -127,16 +133,17 @@ func (s *Service) prepareUser(n NewUser) (*User, error) {
 			return nil, err
 		}
 	}
-	return &User{ID: NewID(), Username: n.Username, DisplayName: display, IsAdmin: n.IsAdmin,
+	return &User{ID: NewID(), Username: n.Username, DisplayName: display, IsAdmin: n.IsAdmin, Kind: KindHuman,
 		MustChangePassword: n.MustChange, Theme: ThemeClassic, CreatedAt: s.now().UTC().Truncate(time.Millisecond), PasswordHash: hash}, nil
 }
 
 func (s *Service) insertUser(ctx context.Context, db execer, u *User) error {
 	ms := u.CreatedAt.UnixMilli()
 	_, err := db.ExecContext(ctx, `INSERT INTO users
-		(id, username, username_key, display_name, password_hash, must_change_password, is_admin, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		u.ID, u.Username, strings.ToLower(u.Username), u.DisplayName, u.PasswordHash, u.MustChangePassword, u.IsAdmin, ms, ms)
+		(id, username, username_key, display_name, password_hash, must_change_password, is_admin, kind, owner_id, description, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?, ''), ?, ?, ?)`,
+		u.ID, u.Username, strings.ToLower(u.Username), u.DisplayName, u.PasswordHash, u.MustChangePassword, u.IsAdmin,
+		u.Kind, u.OwnerID, u.Description, ms, ms)
 	if err != nil {
 		if strings.Contains(err.Error(), "UNIQUE") {
 			return ErrUsernameTaken
@@ -146,13 +153,13 @@ func (s *Service) insertUser(ctx context.Context, db execer, u *User) error {
 	return nil
 }
 
-const userCols = `id, username, display_name, password_hash, must_change_password, is_admin, avatar, theme, card_back, created_at, disabled_at`
+const userCols = `id, username, display_name, password_hash, must_change_password, is_admin, kind, coalesce(owner_id, ''), description, avatar, theme, card_back, created_at, disabled_at`
 
 func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	var u User
 	var created int64
 	var disabled sql.NullInt64
-	if err := row.Scan(&u.ID, &u.Username, &u.DisplayName, &u.PasswordHash, &u.MustChangePassword, &u.IsAdmin, &u.Avatar, &u.Theme, &u.CardBack, &created, &disabled); err != nil {
+	if err := row.Scan(&u.ID, &u.Username, &u.DisplayName, &u.PasswordHash, &u.MustChangePassword, &u.IsAdmin, &u.Kind, &u.OwnerID, &u.Description, &u.Avatar, &u.Theme, &u.CardBack, &created, &disabled); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrNotFound
 		}

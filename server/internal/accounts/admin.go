@@ -103,6 +103,11 @@ func (s *Service) SetDisabled(ctx context.Context, userID string, disabled bool)
 
 // SetAdmin grants or removes admin rights.
 func (s *Service) SetAdmin(ctx context.Context, userID string, admin bool) error {
+	if admin {
+		if err := s.refuseAgent(ctx, userID); err != nil {
+			return err
+		}
+	}
 	return s.updateGuarded(ctx, userID, !admin, `UPDATE users SET is_admin = ?, updated_at = ? WHERE id = ?`,
 		admin, s.now().UnixMilli())
 }
@@ -126,6 +131,9 @@ func NewTemporaryPassword() string {
 // ResetPassword sets a one-time temporary password that must be changed at
 // the next sign-in, and signs the user out everywhere.
 func (s *Service) ResetPassword(ctx context.Context, userID string) (string, error) {
+	if err := s.refuseAgent(ctx, userID); err != nil {
+		return "", err
+	}
 	temp := NewTemporaryPassword()
 	hash, err := HashPassword(temp)
 	if err != nil {

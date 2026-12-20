@@ -37,6 +37,10 @@ type Hub struct {
 	// the table is open (they may still play or watch).
 	callRemoved map[string]map[string]bool
 
+	// Closed and replaced on every snapshot of a table: long-polling agents
+	// wait on it.
+	changed map[string]chan struct{}
+
 	calls   Calls
 	callsWG sync.WaitGroup
 	// CallErr receives failed moderation requests (logging); nil = dropped.
@@ -95,10 +99,11 @@ const ChatLog = 20
 
 // ChatLine is one table chat line.
 type ChatLine struct {
-	User string    `json:"user"`
-	Name string    `json:"name"`
-	Text string    `json:"text"`
-	At   time.Time `json:"at"`
+	User  string    `json:"user"`
+	Name  string    `json:"name"`
+	Agent bool      `json:"agent,omitempty"`
+	Text  string    `json:"text"`
+	At    time.Time `json:"at"`
 }
 
 // NewHub returns an empty hub.
@@ -107,7 +112,38 @@ func NewHub() *Hub {
 		lobby: map[*conn]struct{}{}, users: map[string]int{},
 		conns: map[*conn]struct{}{}, chatLog: map[string][]ChatLine{},
 		muted: map[string]map[string]bool{}, removed: map[string]map[string]bool{},
-		callRemoved: map[string]map[string]bool{}}
+		callRemoved: map[string]map[string]bool{}, changed: map[string]chan struct{}{}}
+}
+
+// Changed returns a channel that is closed at the next snapshot of table id
+// (also when it closes or a chat line arrives).
+func (h *Hub) Changed(id string) <-chan struct{} {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.changedLocked(id)
+}
+
+func (h *Hub) changedLocked(id string) chan struct{} {
+	ch := h.changed[id]
+	if ch == nil {
+		ch = make(chan struct{})
+		h.changed[id] = ch
+	}
+	return ch
+}
+
+// wakeLocked closes the change channel of table id.
+func (h *Hub) wakeLocked(id string) {
+	if ch := h.changed[id]; ch != nil {
+		close(ch)
+		delete(h.changed, id)
+	}
+}
+
+// Chat sends a chat line from user to table id, like a player's own (used
+// by the agent API; the WebSocket path adds its own rate limit before).
+func (h *Hub) Chat(id, user, name string, agent bool, text string, at time.Time) error {
+	return h.chat(id, chatMsg{Type: "chat", Table: id, User: user, Name: name, Agent: agent, Text: text, At: at.UTC()})
 }
 
 // TableOptions are the table options that feed the hub; pass it to
@@ -126,6 +162,7 @@ func (h *Hub) Publish(s table.State) {
 	if known && old.Version > s.Version {
 		return
 	}
+	h.wakeLocked(s.ID)
 	if !known && !s.Closed {
 		h.order = append(h.order, s.ID)
 	}
@@ -292,11 +329,12 @@ func (h *Hub) chat(id string, m chatMsg) error {
 	if _, ok := h.states[id]; !ok {
 		return table.ErrNoTable
 	}
-	log := append(h.chatLog[id], ChatLine{User: m.User, Name: m.Name, Text: m.Text, At: m.At})
+	log := append(h.chatLog[id], ChatLine{User: m.User, Name: m.Name, Agent: m.Agent, Text: m.Text, At: m.At})
 	if len(log) > ChatLog {
 		log = slices.Clone(log[len(log)-ChatLog:])
 	}
 	h.chatLog[id] = log
+	h.wakeLocked(id)
 	for c := range h.subs[id] {
 		if !c.blocks(m.User) {
 			c.send(m)

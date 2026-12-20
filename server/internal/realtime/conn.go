@@ -181,6 +181,7 @@ type (
 		Table string    `json:"table"`
 		User  string    `json:"user"`
 		Name  string    `json:"name"`
+		Agent bool      `json:"agent,omitempty"`
 		Text  string    `json:"text"`
 		At    time.Time `json:"at"`
 	}
@@ -251,6 +252,13 @@ func errorCode(err error) string {
 
 var actions = map[string]engine.ActionKind{"fold": engine.Fold, "check": engine.Check,
 	"call": engine.Call, "bet": engine.Bet, "raise": engine.Raise}
+
+// ViewFor is the view a viewer gets over the WebSocket (the agent API uses
+// the same rules).
+func ViewFor(s table.State, user string) table.View { return viewFor(s, user) }
+
+// ErrorCode is the reply code of an intent error.
+func ErrorCode(err error) string { return errorCode(err) }
 
 // viewFor builds a viewer's view; without spectators a viewer who is not
 // seated sees the seats (to pick one) but not the hand.

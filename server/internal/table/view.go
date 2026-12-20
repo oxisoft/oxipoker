@@ -28,6 +28,7 @@ type SeatView struct {
 	Name       string        `json:"name"`
 	Stack      int64         `json:"stack"`
 	SittingOut bool          `json:"sitting_out,omitempty"`
+	Agent      bool          `json:"agent,omitempty"` // an AI agent: labelled for every viewer
 	InHand     bool          `json:"in_hand,omitempty"`
 	Folded     bool          `json:"folded,omitempty"`
 	AllIn      bool          `json:"all_in,omitempty"`
@@ -64,7 +65,7 @@ func (s State) ViewFor(user string) View {
 		if p.User == user {
 			v.YourSeat = i
 		}
-		v.Seats[i] = &SeatView{User: p.User, Name: p.Name, Stack: p.Stack, SittingOut: p.SittingOut}
+		v.Seats[i] = &SeatView{User: p.User, Name: p.Name, Stack: p.Stack, SittingOut: p.SittingOut, Agent: p.Agent}
 	}
 	h := s.Hand
 	if h == nil || s.Pos == nil {

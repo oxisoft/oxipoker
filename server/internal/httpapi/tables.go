@@ -30,10 +30,12 @@ type gameAPI struct {
 	hist   *history.Store
 	rt     *realtime.Server
 	media  media.Config
+	// agentLimit rate-limits the agent API per token.
+	agentLimit *agentLimiter
 }
 
 func newGameAPI(a *authAPI, opt Options) *gameAPI {
-	g := &gameAPI{authAPI: a, tables: opt.Tables, hub: opt.Hub, hist: opt.History}
+	g := &gameAPI{authAPI: a, tables: opt.Tables, hub: opt.Hub, hist: opt.History, agentLimit: newAgentLimiter()}
 	if opt.Media {
 		g.media = opt.LiveKit
 	}
@@ -54,6 +56,7 @@ func (g *gameAPI) routes(r chi.Router) {
 	r.Delete("/tables/{id}", g.closeTable)
 	r.Post("/tables/{id}/media-token", g.mediaToken)
 	g.moderationRoutes(r)
+	g.agentAdminRoutes(r)
 	if g.hist != nil {
 		r.Get("/me/hands", g.listHands)
 		r.Get("/me/hands/{id}", g.getHand)
@@ -123,6 +126,7 @@ type createTableRequest struct {
 	Spectators    bool   `json:"spectators"`
 	Kind          string `json:"kind"`      // cash (default) or sng
 	Structure     string `json:"structure"` // sng: turbo, regular or slow
+	Agents        bool   `json:"agents"`    // AI agents may sit (needs agents on for the server)
 }
 
 func (g *gameAPI) createTable(w http.ResponseWriter, r *http.Request) {
@@ -140,6 +144,10 @@ func (g *gameAPI) createTable(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &req, 4<<10) {
 		return
 	}
+	if req.Agents && !set.Agents {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad_settings", "detail": "agents are off on this server"})
+		return
+	}
 	name := strings.TrimSpace(req.Name)
 	tt := time.Duration(req.TurnTime) * time.Second
 	switch {
@@ -151,7 +159,7 @@ func (g *gameAPI) createTable(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s := table.Settings{Name: name, Seats: req.Seats, SmallBlind: req.SmallBlind, BigBlind: req.BigBlind,
-		StartingStack: req.StartingStack, TurnTime: tt, Spectators: req.Spectators, Kind: req.Kind, Structure: req.Structure}
+		StartingStack: req.StartingStack, TurnTime: tt, Spectators: req.Spectators, Kind: req.Kind, Structure: req.Structure, Agents: req.Agents}
 	if err := s.Validate(); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad_settings", "detail": err.Error()})
 		return

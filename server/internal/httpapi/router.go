@@ -100,6 +100,8 @@ func NewRouter(opt Options) http.Handler {
 			})
 			if game != nil {
 				api.With(a.authenticate, requireUser).Get("/ws", game.ws)
+				// Agent tokens only; no cookies, so no origin check.
+				api.Route("/agent", game.agentRoutes)
 				// Signed by LiveKit, not sent by a browser: outside the origin check.
 				api.With(middleware.Timeout(30*time.Second)).Post("/media/webhook", game.mediaWebhook)
 			}

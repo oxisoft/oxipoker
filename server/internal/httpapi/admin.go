@@ -16,6 +16,7 @@ import (
 const (
 	settingTableCreation = "table_creation"   // "everyone" or "admins"
 	settingMaxUpload     = "max_upload_bytes" // image upload cap
+	settingAgents        = "agents"           // "on" or "off" (default): AI agent accounts
 	minUpload            = 256 << 10
 	maxUploadCap         = 20 << 20
 )
@@ -25,6 +26,8 @@ type Settings struct {
 	TableCreation   string `json:"table_creation"`
 	MaxUploadBytes  int64  `json:"max_upload_bytes"`
 	CardBackDefault string `json:"card_back_default"`
+	// Agents allows AI agent accounts and the agent API (default off).
+	Agents bool `json:"agents"`
 }
 
 func (a *authAPI) settings(ctx context.Context) (Settings, error) {
@@ -44,6 +47,10 @@ func (a *authAPI) settings(ctx context.Context) (Settings, error) {
 	if s.CardBackDefault, err = a.acc.DefaultCardBackID(ctx); err != nil {
 		return s, err
 	}
+	if v, err = a.st.Setting(ctx, settingAgents, "off"); err != nil {
+		return s, err
+	}
+	s.Agents = v == "on"
 	return s, nil
 }
 
@@ -70,6 +77,7 @@ func (a *authAPI) patchSettings(w http.ResponseWriter, r *http.Request) {
 		TableCreation   *string `json:"table_creation"`
 		MaxUploadBytes  *int64  `json:"max_upload_bytes"`
 		CardBackDefault *string `json:"card_back_default"`
+		Agents          *bool   `json:"agents"`
 	}
 	if !readJSON(w, r, &req, 4<<10) {
 		return
@@ -109,6 +117,17 @@ func (a *authAPI) patchSettings(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		detail[settingMaxUpload] = *req.MaxUploadBytes
+	}
+	if req.Agents != nil {
+		v := "off"
+		if *req.Agents {
+			v = "on"
+		}
+		if err := a.st.SetSetting(ctx, settingAgents, v); err != nil {
+			writeError(w, http.StatusInternalServerError, "internal")
+			return
+		}
+		detail[settingAgents] = v
 	}
 	a.audit(r, currentUser(r), "settings.update", "", detail)
 	a.getSettings(w, r)
@@ -168,6 +187,8 @@ func (a *authAPI) userError(w http.ResponseWriter, err error) {
 		writeError(w, http.StatusConflict, "last_admin")
 	case errors.Is(err, accounts.ErrSelf):
 		writeError(w, http.StatusConflict, "self")
+	case errors.Is(err, accounts.ErrAgent):
+		writeError(w, http.StatusConflict, "agent")
 	default:
 		writeError(w, http.StatusInternalServerError, "internal")
 	}

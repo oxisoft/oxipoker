@@ -28,6 +28,8 @@ type Settings struct {
 	// structure of a sit-and-go (see Structures).
 	Kind      string `json:"kind"`
 	Structure string `json:"structure,omitempty"`
+	// Agents lets AI agent accounts sit down (host choice, default off).
+	Agents bool `json:"agents"`
 }
 
 // MarshalJSON sends the turn time in whole seconds.
@@ -78,6 +80,7 @@ var (
 	ErrSeated    = errors.New("already seated at this table")
 	ErrNotSeated = errors.New("not seated at this table")
 	ErrNotInHand = errors.New("not in the current hand")
+	ErrAgentsOff = errors.New("agents may not sit at this table")
 )
 
 // Player is someone sitting at the table.
@@ -86,8 +89,9 @@ type Player struct {
 	Name       string `json:"name"`
 	Stack      int64  `json:"stack"`
 	SittingOut bool   `json:"sitting_out,omitempty"`
-	Missed     int    `json:"-"` // turns timed out in a row
-	Leaving    bool   `json:"-"` // leaves when the current hand ends
+	Agent      bool   `json:"agent,omitempty"` // an AI agent account
+	Missed     int    `json:"-"`               // turns timed out in a row
+	Leaving    bool   `json:"-"`               // leaves when the current hand ends
 }
 
 // State is a snapshot of the whole table, hidden cards included. It never
@@ -275,8 +279,16 @@ func (a *actor) seatOf(user string) int {
 }
 
 // Sit takes an empty seat with the table's starting stack.
-func (t *Table) Sit(user, name string, seat int) error {
+func (t *Table) Sit(user, name string, seat int) error { return t.sit(user, name, seat, false) }
+
+// SitAgent seats an AI agent account; the table must allow agents.
+func (t *Table) SitAgent(user, name string, seat int) error { return t.sit(user, name, seat, true) }
+
+func (t *Table) sit(user, name string, seat int, agent bool) error {
 	return t.do(func(a *actor) error {
+		if agent && !a.st.Settings.Agents {
+			return ErrAgentsOff
+		}
 		if seat < 0 || seat >= len(a.st.Seats) {
 			return ErrBadSeat
 		}
@@ -289,7 +301,7 @@ func (t *Table) Sit(user, name string, seat int) error {
 		if a.isSng() && a.st.Sng.Phase != PhaseRegistering {
 			return ErrStarted
 		}
-		a.st.Seats[seat] = &Player{User: user, Name: name, Stack: a.st.Settings.StartingStack}
+		a.st.Seats[seat] = &Player{User: user, Name: name, Stack: a.st.Settings.StartingStack, Agent: agent}
 		if a.isSng() && a.seated() == len(a.st.Seats) {
 			a.startSng() // every seat taken
 			return nil
