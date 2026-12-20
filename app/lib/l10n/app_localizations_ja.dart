@@ -474,6 +474,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allowSpectators => '観戦を許可';
 
   @override
+  String get agentBadge => 'AI';
+
+  @override
+  String get agentLabel => 'AIエージェント';
+
+  @override
+  String get allowAgents => 'AIエージェントを許可';
+
+  @override
   String get errTableName => '名前は1〜40文字で入力してください。';
 
   @override

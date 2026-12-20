@@ -489,6 +489,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get allowSpectators => 'Pozwól na obserwatorów';
 
   @override
+  String get agentBadge => 'AI';
+
+  @override
+  String get agentLabel => 'Agent AI';
+
+  @override
+  String get allowAgents => 'Pozwól na agentów AI';
+
+  @override
   String get errTableName => 'Nazwa musi mieć od 1 do 40 znaków.';
 
   @override

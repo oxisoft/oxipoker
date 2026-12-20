@@ -589,9 +589,9 @@ class SeatBox extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
+                        NameWithBadge(
                           p.name,
-                          overflow: TextOverflow.ellipsis,
+                          agent: p.agent,
                           style: const TextStyle(color: Colors.white, fontSize: 12),
                         ),
                         Text(
@@ -895,7 +895,7 @@ class _ChatDrawerState extends ConsumerState<ChatDrawer> {
                     key: Key('chat-line-$i'),
                     dense: true,
                     title: Text(m.text),
-                    subtitle: Text(m.name),
+                    subtitle: NameWithBadge(m.name, agent: m.agent),
                     onTap: () => showChatUserMenu(context, ref, m),
                   );
                 },

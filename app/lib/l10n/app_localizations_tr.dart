@@ -489,6 +489,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get allowSpectators => 'İzleyicilere izin ver';
 
   @override
+  String get agentBadge => 'YZ';
+
+  @override
+  String get agentLabel => 'Yapay zekâ ajanı';
+
+  @override
+  String get allowAgents => 'Yapay zekâ ajanlarına izin ver';
+
+  @override
   String get errTableName => 'Ad 1 ile 40 karakter arasında olmalı.';
 
   @override

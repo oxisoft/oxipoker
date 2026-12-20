@@ -182,6 +182,7 @@ class _CreateTableDialogState extends State<CreateTableDialog> {
   final _turn = TextEditingController(text: '30');
   int _seats = 6;
   bool _spectators = true;
+  bool _agents = false;
   String _kind = 'cash';
   String _structure = 'regular';
   String? _error;
@@ -214,6 +215,7 @@ class _CreateTableDialogState extends State<CreateTableDialog> {
         startingStack: stack,
         turnTime: turn,
         spectators: _spectators,
+        agents: _agents,
         kind: _kind,
         structure: _kind == 'sng' ? _structure : '',
       ),
@@ -334,6 +336,13 @@ class _CreateTableDialogState extends State<CreateTableDialog> {
               title: Text(l.allowSpectators),
               value: _spectators,
               onChanged: (v) => setState(() => _spectators = v),
+            ),
+            SwitchListTile(
+              key: const Key('table-agents'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(l.allowAgents),
+              value: _agents,
+              onChanged: (v) => setState(() => _agents = v),
             ),
           ],
         ),

@@ -56,6 +56,7 @@ class User {
     this.cardBack = '',
     this.mustChangePassword = false,
     this.disabledAt,
+    this.kind = 'human',
   });
 
   final String id;
@@ -68,6 +69,9 @@ class User {
   final bool mustChangePassword;
   final DateTime? disabledAt;
 
+  final String kind; // 'human' or 'agent', fixed at creation
+
+  bool get isAgent => kind == 'agent';
   bool get disabled => disabledAt != null;
   String get shownName => displayName.isEmpty ? username : displayName;
 
@@ -83,6 +87,7 @@ class User {
       cardBack: j['card_back'] as String? ?? '',
       mustChangePassword: j['must_change_password'] as bool? ?? false,
       disabledAt: _time(j['disabled_at']),
+      kind: j['kind'] as String? ?? 'human',
     );
   }
 }

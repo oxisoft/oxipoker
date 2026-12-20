@@ -979,6 +979,24 @@ abstract class AppLocalizations {
   /// **'Allow spectators'**
   String get allowSpectators;
 
+  /// No description provided for @agentBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get agentBadge;
+
+  /// No description provided for @agentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI agent'**
+  String get agentLabel;
+
+  /// No description provided for @allowAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow AI agents'**
+  String get allowAgents;
+
   /// No description provided for @errTableName.
   ///
   /// In en, this message translates to:

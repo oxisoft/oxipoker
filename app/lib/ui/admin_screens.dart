@@ -153,9 +153,9 @@ class _UsersTabState extends ConsumerState<UsersTab> {
               for (final u in page.users)
                 ListTile(
                   key: Key('user-${u.username}'),
-                  leading: Icon(u.isAdmin ? Icons.admin_panel_settings : Icons.person,
+                  leading: Icon(u.isAgent ? Icons.smart_toy : (u.isAdmin ? Icons.admin_panel_settings : Icons.person),
                       color: u.disabled ? Theme.of(context).disabledColor : null),
-                  title: Text(u.shownName),
+                  title: NameWithBadge(u.shownName, agent: u.isAgent),
                   subtitle: Text([
                     '@${u.username}',
                     if (u.isAdmin) l.makeAdmin,

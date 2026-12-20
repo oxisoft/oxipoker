@@ -493,6 +493,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get allowSpectators => 'Zuschauer erlauben';
 
   @override
+  String get agentBadge => 'KI';
+
+  @override
+  String get agentLabel => 'KI-Agent';
+
+  @override
+  String get allowAgents => 'KI-Agenten erlauben';
+
+  @override
   String get errTableName => 'Der Name braucht 1 bis 40 Zeichen.';
 
   @override

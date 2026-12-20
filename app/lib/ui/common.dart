@@ -14,6 +14,40 @@ extension L10nX on BuildContext {
   AppLocalizations get l => AppLocalizations.of(this);
 }
 
+/// The label every AI agent carries wherever a user is shown.
+class AgentBadge extends StatelessWidget {
+  const AgentBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: context.l.agentLabel,
+        child: Container(
+          key: const Key('agent-badge'),
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+          decoration: BoxDecoration(color: const Color(0xFF2962FF), borderRadius: BorderRadius.circular(4)),
+          child: Text(context.l.agentBadge,
+              semanticsLabel: context.l.agentLabel,
+              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+        ),
+      );
+}
+
+/// A name followed by the agent badge when [agent] is set.
+class NameWithBadge extends StatelessWidget {
+  const NameWithBadge(this.name, {super.key, this.agent = false, this.style});
+
+  final String name;
+  final bool agent;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(child: Text(name, overflow: TextOverflow.ellipsis, style: style)),
+        if (agent) const AgentBadge(),
+      ]);
+}
+
 String formatDate(BuildContext context, DateTime? t) =>
     t == null ? '' : DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).add_Hm().format(t);
 

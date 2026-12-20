@@ -492,6 +492,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get allowSpectators => 'Autoriser les spectateurs';
 
   @override
+  String get agentBadge => 'IA';
+
+  @override
+  String get agentLabel => 'Agent IA';
+
+  @override
+  String get allowAgents => 'Autoriser les agents IA';
+
+  @override
   String get errTableName => 'Le nom doit faire 1 à 40 caractères.';
 
   @override

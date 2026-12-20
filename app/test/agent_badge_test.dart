@@ -1,0 +1,37 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:oxipoker/api/models.dart';
+import 'package:oxipoker/api/poker.dart';
+import 'package:oxipoker/main.dart' show appLocalizationsDelegates;
+import 'package:oxipoker/l10n/app_localizations.dart';
+import 'package:oxipoker/ui/common.dart';
+
+void main() {
+  test('agent flags are parsed from the server', () {
+    expect(SeatView.fromJson({'user': 'a', 'name': 'Oxi', 'stack': 10, 'agent': true}).agent, isTrue);
+    expect(SeatView.fromJson({'user': 'b', 'name': 'Ann', 'stack': 10}).agent, isFalse);
+    expect(ChatMessage.fromJson({'user': 'a', 'name': 'Oxi', 'text': 'gg', 'agent': true}).agent, isTrue);
+    expect(User.fromJson({'id': '1', 'username': 'oxi-agent', 'kind': 'agent'}).isAgent, isTrue);
+    expect(User.fromJson({'id': '2', 'username': 'alex'}).isAgent, isFalse);
+    expect(const TableSettings(name: 'x', agents: true).toJson()['agents'], isTrue);
+    expect(const TableSettings(name: 'x').toJson().containsKey('agents'), isFalse);
+    expect(TableSettings.fromJson({'name': 'x', 'agents': true}).agents, isTrue);
+  });
+
+  testWidgets('the badge shows only for agents', (tester) async {
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(
+          body: Column(children: [NameWithBadge('Oxi', agent: true), NameWithBadge('Ann')]),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('agent-badge')), findsOneWidget);
+    expect(find.text('AI'), findsOneWidget);
+    expect(find.text('Ann'), findsOneWidget);
+  });
+}

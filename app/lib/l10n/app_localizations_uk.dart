@@ -488,6 +488,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get allowSpectators => 'Дозволити глядачів';
 
   @override
+  String get agentBadge => 'ШІ';
+
+  @override
+  String get agentLabel => 'ШІ-агент';
+
+  @override
+  String get allowAgents => 'Дозволити ШІ-агентів';
+
+  @override
   String get errTableName => 'Назва: від 1 до 40 символів.';
 
   @override

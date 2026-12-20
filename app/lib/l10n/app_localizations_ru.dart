@@ -487,6 +487,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get allowSpectators => 'Разрешить зрителей';
 
   @override
+  String get agentBadge => 'ИИ';
+
+  @override
+  String get agentLabel => 'ИИ-агент';
+
+  @override
+  String get allowAgents => 'Разрешить ИИ-агентов';
+
+  @override
   String get errTableName => 'Название: от 1 до 40 символов.';
 
   @override

@@ -19,6 +19,7 @@ class TableSettings {
     this.startingStack = 1000,
     this.turnTime = 30,
     this.spectators = true,
+    this.agents = false,
     this.kind = 'cash',
     this.structure = '',
   });
@@ -36,6 +37,7 @@ class TableSettings {
   final int startingStack;
   final int turnTime; // seconds
   final bool spectators;
+  final bool agents; // AI agents may sit
 
   factory TableSettings.fromJson(Map<String, dynamic> j) => TableSettings(
     name: j['name'] as String? ?? '',
@@ -45,6 +47,7 @@ class TableSettings {
     startingStack: _int(j['starting_stack']),
     turnTime: _int(j['turn_time']),
     spectators: j['spectators'] as bool? ?? false,
+    agents: j['agents'] as bool? ?? false,
     kind: j['kind'] as String? ?? 'cash',
     structure: j['structure'] as String? ?? '',
   );
@@ -59,6 +62,7 @@ class TableSettings {
     'starting_stack': startingStack,
     'turn_time': turnTime,
     'spectators': spectators,
+    if (agents) 'agents': true,
   };
 }
 
@@ -96,6 +100,7 @@ class SeatView {
     required this.name,
     required this.stack,
     this.sittingOut = false,
+    this.agent = false,
     this.inHand = false,
     this.folded = false,
     this.allIn = false,
@@ -108,6 +113,7 @@ class SeatView {
   final String name;
   final int stack;
   final bool sittingOut;
+  final bool agent; // an AI agent: always labelled
   final bool inHand;
   final bool folded;
   final bool allIn;
@@ -120,6 +126,7 @@ class SeatView {
     name: j['name'] as String? ?? '',
     stack: _int(j['stack']),
     sittingOut: j['sitting_out'] as bool? ?? false,
+    agent: j['agent'] as bool? ?? false,
     inHand: j['in_hand'] as bool? ?? false,
     folded: j['folded'] as bool? ?? false,
     allIn: j['all_in'] as bool? ?? false,
@@ -357,15 +364,20 @@ class TableView {
 }
 
 class ChatMessage {
-  const ChatMessage({required this.user, required this.name, required this.text, this.at});
+  const ChatMessage({required this.user, required this.name, required this.text, this.at, this.agent = false});
 
   final String user;
   final String name;
   final String text;
   final DateTime? at;
+  final bool agent; // written by an AI agent
 
-  factory ChatMessage.fromJson(Map<String, dynamic> j) =>
-      ChatMessage(user: j['user'] as String? ?? '', name: j['name'] as String? ?? '', text: j['text'] as String? ?? '', at: _time(j['at']));
+  factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
+      user: j['user'] as String? ?? '',
+      name: j['name'] as String? ?? '',
+      text: j['text'] as String? ?? '',
+      at: _time(j['at']),
+      agent: j['agent'] as bool? ?? false);
 }
 
 /// One of the player's own finished hands.

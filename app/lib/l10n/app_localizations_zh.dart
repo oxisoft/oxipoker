@@ -472,6 +472,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allowSpectators => '允许旁观';
 
   @override
+  String get agentBadge => 'AI';
+
+  @override
+  String get agentLabel => 'AI 代理';
+
+  @override
+  String get allowAgents => '允许 AI 代理';
+
+  @override
   String get errTableName => '名称需为 1 到 40 个字符。';
 
   @override
