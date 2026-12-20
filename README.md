@@ -7,7 +7,7 @@ Self-hosted No-Limit Texas Hold'em for you and your friends. Run one container, 
   <img src="docs/screenshots/lobby-phone.png" alt="The lobby" width="280">
 </p>
 
-> **Status: 1.0 release candidate.** All six milestones of version 1 are built and running on our test server; see [CHANGELOG.md](CHANGELOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status: 1.0.0 released on 2026-12-20.** All six milestones of version 1 are built and running on our test server; see [CHANGELOG.md](CHANGELOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## What it does
 

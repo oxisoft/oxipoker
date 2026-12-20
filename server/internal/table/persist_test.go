@@ -178,13 +178,16 @@ func TestRestoreSngKeepsClockAndPlaces(t *testing.T) {
 	}
 	left := time.Until(running.Sng.LevelEnds)
 	time.Sleep(30 * time.Millisecond)
+	// The clock is paused while the table is stopped: only the time since the
+	// restart may be lost, plus a small margin for clock reads.
+	t0 := time.Now()
 	tb2, err := Restore(st, Options{StartDelay: 5 * time.Millisecond, Pause: time.Hour, LevelTime: time.Minute})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(tb2.Close)
 	s := waitFor(t, tb2, "first hand again", handRunning)
-	if got := time.Until(s.Sng.LevelEnds); got < left-25*time.Millisecond {
+	if got := time.Until(s.Sng.LevelEnds); got < left-time.Since(t0)-10*time.Millisecond {
 		t.Fatalf("level time left %v after the restart, had %v", got, left)
 	}
 	if s.HandNo != 1 || s.Sng.Level != 0 || s.Settings.Kind != KindSng {

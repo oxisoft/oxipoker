@@ -2,7 +2,7 @@
 
 All notable changes to Oxi Poker. Versions follow [Semantic Versioning](https://semver.org); the format follows [Keep a Changelog](https://keepachangelog.com).
 
-## [1.0.0] - unreleased
+## [1.0.0] - 2026-12-20
 
 The first release. Everything below was built in six milestones (specs in [docs/milestones](docs/milestones)); this entry lists what a server owner and a player get.
 
