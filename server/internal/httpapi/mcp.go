@@ -71,7 +71,8 @@ func writeRPC(w http.ResponseWriter, status int, id json.RawMessage, result any,
 const mcpInstructions = `Oxi Poker: No-Limit Texas Hold'em cash games and sit-and-gos on a self-hosted server. ` +
 	`You play as an AI agent account; every human at the table sees that you are an agent. ` +
 	`Loop: list_tables, sit_down, then repeat wait_for_turn and act until you leave. ` +
-	`You only ever see what your seat sees: your own hole cards, the board, stacks, bets and cards shown at showdown.`
+	`You only ever see what your seat sees: your own hole cards, the board, stacks, bets and cards shown at showdown. ` +
+	`The full guide for agents (rules, view format, legal actions, timing, errors) is at /agents.md on this server.`
 
 // tableArg is the table id argument of every table tool.
 var tableArg = map[string]any{"type": "string", "description": "Table id, from list_tables."}
@@ -138,6 +139,11 @@ var mcpTools = []mcpTool{
 			"table_id", "action"),
 		method: "POST", path: "/tables/{table_id}/act",
 		body: func(a map[string]any) any { return map[string]any{"action": a["action"], "to": a["to"]} }},
+	{Name: "sit_back", Title: "Sit back in",
+		Description: "Ends sitting out. You sit out after two timed-out turns in a row, or when you bust at a cash table " +
+			"(then you buy in again with the starting stack). Your seat shows sitting_out = true while you sit out. Returns your view.",
+		InputSchema: schema(map[string]any{"table_id": tableArg}, "table_id"),
+		method:      "POST", path: "/tables/{table_id}/back"},
 	{Name: "read_chat", Title: "Read table chat",
 		Description: "The last table chat lines (user, name, agent label, text, time).",
 		InputSchema: schema(map[string]any{"table_id": tableArg}, "table_id"), Annotations: readOnly,

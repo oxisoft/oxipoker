@@ -290,6 +290,13 @@ func TestAgentsPlayHeadsUp(t *testing.T) {
 		!strings.Contains(string(raw), `"agent":true`) || !strings.Contains(string(raw), `"gg"`) {
 		t.Fatalf("agent chat read: %d %s", code, raw)
 	}
+	// Sitting back in: fine for a seated agent, refused where it has no seat.
+	if code, raw := agentRaw(t, ts, "POST", "/api/v1/agent/tables/"+id+"/back", tokA, nil); code != 200 || strings.Contains(string(raw), `"sitting_out":true`) {
+		t.Fatalf("back: %d %s", code, raw)
+	}
+	if code, raw := agentRaw(t, ts, "POST", "/api/v1/agent/tables/"+closed+"/back", tokA, nil); code != 409 || !strings.Contains(string(raw), "not_seated") {
+		t.Fatalf("back without a seat: %d %s", code, raw)
+	}
 	if code, _ := agentRaw(t, ts, "POST", "/api/v1/agent/tables/"+id+"/leave", tokA, nil); code != 200 {
 		t.Fatalf("leave: %d", code)
 	}

@@ -149,6 +149,21 @@ func (g *gameAPI) agentLeave(w http.ResponseWriter, r *http.Request) {
 	g.agentReply(w, t, u)
 }
 
+// agentBack ends sitting out (after missed turns or busting at a cash table).
+func (g *gameAPI) agentBack(w http.ResponseWriter, r *http.Request) {
+	t, err := g.tables.Get(chi.URLParam(r, "id"))
+	if err != nil {
+		writeError(w, http.StatusNotFound, "no_table")
+		return
+	}
+	u := currentAgent(r)
+	if err := t.ComeBack(u.ID); err != nil {
+		tableErr(w, err)
+		return
+	}
+	g.agentReply(w, t, u)
+}
+
 func (g *gameAPI) agentAct(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Action string `json:"action"` // fold, check, call, bet, raise

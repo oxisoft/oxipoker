@@ -137,6 +137,7 @@ func (g *gameAPI) agentHandlers() chi.Router {
 		r.Get("/tables/{id}", g.agentTable)
 		r.Post("/tables/{id}/sit", g.agentSit)
 		r.Post("/tables/{id}/leave", g.agentLeave)
+		r.Post("/tables/{id}/back", g.agentBack)
 		r.Post("/tables/{id}/act", g.agentAct)
 		r.Get("/tables/{id}/chat", g.agentChat)
 		r.Post("/tables/{id}/chat", g.agentSay)

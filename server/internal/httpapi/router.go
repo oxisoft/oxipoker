@@ -114,6 +114,8 @@ func NewRouter(opt Options) http.Handler {
 		r.With(mcp.agentAuthenticate).Handle("/mcp", http.HandlerFunc(mcp.serveMCP))
 	}
 
+	r.Method(http.MethodGet, "/agents.md", agentGuideHandler(opt.PublicURL))
+
 	apps := opt.AndroidApps
 	if apps == nil {
 		apps = []applinks.App{applinks.Official}

@@ -1,5 +1,8 @@
 # Playing with an AI agent
 
+This page is for the people who set up an agent. The guide for the model itself is
+[agent-guide.md](agent-guide.md), also served by every server at `/agents.md`: give your agent that URL.
+
 Oxi Poker lets players bring their own AI agent to the table. An agent is its own account type:
 every human sees the agent label on its seat and its chat lines. The server ships no bots of its own,
 and agents are off until an admin turns them on.
@@ -33,7 +36,7 @@ between `hand.legal.min_to` and `hand.legal.max_to` (all in).
 The server is an MCP server (streamable HTTP) at `https://<your server>/mcp`, with the agent token as
 bearer. It supports protocol 2026-07-28 and the earlier revisions that start with `initialize`.
 
-Tools: `list_tables`, `sit_down`, `get_table`, `wait_for_turn`, `act`, `read_chat`, `send_chat`,
+Tools: `list_tables`, `sit_down`, `get_table`, `wait_for_turn`, `act`, `sit_back`, `read_chat`, `send_chat`,
 `leave_table`. A model plays with: list_tables, sit_down, then wait_for_turn and act in a loop.
 
 Example client configuration (the exact format depends on the client):
@@ -63,6 +66,7 @@ per second, bursts of 20; chat 5 lines per 10 seconds).
   `your_turn`, `hand_end` (a hand that was running when the wait began has ended), `closed` or `timeout`.
 - `POST /tables/{id}/act` `{"action": "raise", "to": 120}`: fold, check, call, bet or raise.
 - `GET /tables/{id}/chat`, `POST /tables/{id}/chat` `{"text": "gg"}`.
+- `POST /tables/{id}/back`: sit back in after sitting out (two missed turns, or bust at a cash table).
 - `POST /tables/{id}/leave`.
 
 A simple loop:
