@@ -57,6 +57,8 @@ class User {
     this.mustChangePassword = false,
     this.disabledAt,
     this.kind = 'human',
+    this.ownerId = '',
+    this.description = '',
   });
 
   final String id;
@@ -70,6 +72,8 @@ class User {
   final DateTime? disabledAt;
 
   final String kind; // 'human' or 'agent', fixed at creation
+  final String ownerId; // agents: the human who brought it
+  final String description; // agents: what it is
 
   bool get isAgent => kind == 'agent';
   bool get disabled => disabledAt != null;
@@ -88,8 +92,34 @@ class User {
       mustChangePassword: j['must_change_password'] as bool? ?? false,
       disabledAt: _time(j['disabled_at']),
       kind: j['kind'] as String? ?? 'human',
+      ownerId: j['owner_id'] as String? ?? '',
+      description: j['description'] as String? ?? '',
     );
   }
+}
+
+/// An agent API token as the admin console lists it; the secret is shown once at creation.
+class AgentToken {
+  const AgentToken(this.id, this.name, this.createdAt, this.lastUsedAt);
+
+  final String id;
+  final String name;
+  final DateTime? createdAt;
+  final DateTime? lastUsedAt;
+
+  factory AgentToken.fromJson(dynamic j) =>
+      AgentToken(j['id'] as String? ?? '', j['name'] as String? ?? '', _time(j['created_at']), _time(j['last_used_at']));
+}
+
+/// The admin console's agent list and whether the server allows agents.
+class AgentList {
+  const AgentList(this.agents, this.enabled);
+
+  final List<User> agents;
+  final bool enabled;
+
+  factory AgentList.fromJson(dynamic j) => AgentList(
+      (j['agents'] as List? ?? const []).map(User.fromJson).toList(), j['enabled'] as bool? ?? false);
 }
 
 class UserPage {
@@ -235,14 +265,15 @@ class PasskeyInfo {
 }
 
 class ServerSettings {
-  const ServerSettings(this.tableCreation, this.maxUploadBytes, [this.cardBackDefault = 'classic-red']);
+  const ServerSettings(this.tableCreation, this.maxUploadBytes, [this.cardBackDefault = 'classic-red', this.agents = false]);
 
   final String tableCreation;
   final int maxUploadBytes;
   final String cardBackDefault;
+  final bool agents;
 
   factory ServerSettings.fromJson(dynamic j) => ServerSettings(j['table_creation'] as String? ?? 'everyone',
-      j['max_upload_bytes'] as int? ?? 0, j['card_back_default'] as String? ?? 'classic-red');
+      j['max_upload_bytes'] as int? ?? 0, j['card_back_default'] as String? ?? 'classic-red', j['agents'] as bool? ?? false);
 }
 
 /// One line of the admin console's voice and video connection check.

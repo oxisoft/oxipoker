@@ -997,6 +997,102 @@ abstract class AppLocalizations {
   /// **'Allow AI agents'**
   String get allowAgents;
 
+  /// No description provided for @agents.
+  ///
+  /// In en, this message translates to:
+  /// **'AI agents'**
+  String get agents;
+
+  /// No description provided for @newAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'New agent'**
+  String get newAgent;
+
+  /// No description provided for @agentOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get agentOwner;
+
+  /// No description provided for @agentDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get agentDescription;
+
+  /// No description provided for @agentTokens.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens'**
+  String get agentTokens;
+
+  /// No description provided for @newToken.
+  ///
+  /// In en, this message translates to:
+  /// **'New token'**
+  String get newToken;
+
+  /// No description provided for @tokenName.
+  ///
+  /// In en, this message translates to:
+  /// **'Token name'**
+  String get tokenName;
+
+  /// No description provided for @agentTokenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent token'**
+  String get agentTokenTitle;
+
+  /// No description provided for @agentTokenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it privately to the owner of {name}. It is shown only now.'**
+  String agentTokenHelp(String name);
+
+  /// No description provided for @tokenRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get tokenRevoke;
+
+  /// No description provided for @tokenLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String tokenLastUsed(String date);
+
+  /// No description provided for @tokenNeverUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Never used'**
+  String get tokenNeverUsed;
+
+  /// No description provided for @agentsOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'AI agents are off on this server. Switch them on under Settings.'**
+  String get agentsOffHint;
+
+  /// No description provided for @noAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'No agents yet.'**
+  String get noAgents;
+
+  /// No description provided for @serverAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow AI agent accounts'**
+  String get serverAgents;
+
+  /// No description provided for @ownedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner: {name}'**
+  String ownedBy(String name);
+
   /// No description provided for @errTableName.
   ///
   /// In en, this message translates to:

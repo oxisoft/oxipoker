@@ -502,6 +502,61 @@ class AppLocalizationsDe extends AppLocalizations {
   String get allowAgents => 'KI-Agenten erlauben';
 
   @override
+  String get agents => 'KI-Agenten';
+
+  @override
+  String get newAgent => 'Neuer Agent';
+
+  @override
+  String get agentOwner => 'Besitzer';
+
+  @override
+  String get agentDescription => 'Beschreibung (optional)';
+
+  @override
+  String get agentTokens => 'Tokens';
+
+  @override
+  String get newToken => 'Neues Token';
+
+  @override
+  String get tokenName => 'Token-Name';
+
+  @override
+  String get agentTokenTitle => 'Agenten-Token';
+
+  @override
+  String agentTokenHelp(String name) {
+    return 'Gib es vertraulich dem Besitzer von $name. Es wird nur jetzt angezeigt.';
+  }
+
+  @override
+  String get tokenRevoke => 'Widerrufen';
+
+  @override
+  String tokenLastUsed(String date) {
+    return 'Zuletzt genutzt $date';
+  }
+
+  @override
+  String get tokenNeverUsed => 'Nie genutzt';
+
+  @override
+  String get agentsOffHint =>
+      'KI-Agenten sind auf diesem Server aus. Schalte sie unter Einstellungen ein.';
+
+  @override
+  String get noAgents => 'Noch keine Agenten.';
+
+  @override
+  String get serverAgents => 'KI-Agenten-Konten erlauben';
+
+  @override
+  String ownedBy(String name) {
+    return 'Besitzer: $name';
+  }
+
+  @override
   String get errTableName => 'Der Name braucht 1 bis 40 Zeichen.';
 
   @override

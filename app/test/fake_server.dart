@@ -13,6 +13,8 @@ class FakeServer {
   final totpUsers = <String>{};
   final invites = <String, Map<String, dynamic>>{'tok123': {'uses': 0, 'max': 1, 'note': 'Friday game'}};
   final requests = <String>[];
+  final agents = <Map<String, dynamic>>[];
+  final agentTokens = <Map<String, dynamic>>[];
   final tables = <Map<String, dynamic>>[];
   final hands = <Map<String, dynamic>>[
     {
@@ -184,6 +186,18 @@ class FakeServer {
         final id = 'u${users.length + 1}';
         users[id] = {'id': id, 'username': body['username'], 'display_name': '', 'is_admin': false, 'must_change_password': true};
         return _json(201, {'user': users[id], 'temporary_password': 'temp-pass-0001'});
+      case 'GET /admin/agents':
+        return _json(200, {'agents': agents, 'enabled': true});
+      case 'POST /admin/agents':
+        final a = {'id': 'a${agents.length + 1}', 'username': body['username'], 'display_name': body['display_name'] ?? '',
+          'kind': 'agent', 'owner_id': body['owner'], 'description': body['description'] ?? ''};
+        agents.add(a);
+        return _json(201, a);
+      case 'GET /admin/agents/a1/tokens':
+        return _json(200, {'tokens': agentTokens});
+      case 'POST /admin/agents/a1/tokens':
+        agentTokens.add({'id': 't${agentTokens.length + 1}', 'name': body['name'], 'created_at': '2026-12-20T14:00:00Z'});
+        return _json(201, {'token': 'opa_secret_once', 'record': agentTokens.last});
       case 'GET /admin/invitations':
         return _json(200, {'invitations': []});
       case 'GET /tables':

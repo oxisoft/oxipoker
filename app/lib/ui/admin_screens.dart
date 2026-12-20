@@ -16,20 +16,21 @@ class AdminScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l;
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => context.go('/')),
           title: Text(l.admin),
           bottom: TabBar(isScrollable: true, tabs: [
             Tab(text: l.users),
+            Tab(key: const Key('tab-agents'), text: l.agents),
             Tab(key: const Key('tab-invitations'), text: l.invitations),
             Tab(key: const Key('tab-settings'), text: l.settings),
             Tab(key: const Key('tab-audit'), text: l.auditLog),
             Tab(key: const Key('tab-reports'), text: l.reports),
           ]),
         ),
-        body: const TabBarView(children: [UsersTab(), InvitationsTab(), SettingsTab(), AuditTab(), ReportsTab()]),
+        body: const TabBarView(children: [UsersTab(), AgentsTab(), InvitationsTab(), SettingsTab(), AuditTab(), ReportsTab()]),
       ),
     );
   }
@@ -183,6 +184,215 @@ class _UsersTabState extends ConsumerState<UsersTab> {
   }
 }
 
+/// AI agents: create them for an owner, manage their tokens, turn them off.
+class AgentsTab extends ConsumerStatefulWidget {
+  const AgentsTab({super.key});
+
+  @override
+  ConsumerState<AgentsTab> createState() => _AgentsTabState();
+}
+
+class _AgentsTabState extends ConsumerState<AgentsTab> {
+  late Future<(AgentList, List<User>)> _data;
+
+  SessionController get _s => ref.read(sessionProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    _data = _fetch();
+  }
+
+  Future<(AgentList, List<User>)> _fetch() async {
+    final api = _s.api();
+    final agents = await api.adminAgents();
+    final humans = (await api.adminUsers()).users.where((u) => !u.isAgent).toList();
+    return (agents, humans);
+  }
+
+  void _refresh() {
+    if (mounted) setState(_load);
+  }
+
+  Future<void> _create(List<User> humans) async {
+    final l = context.l;
+    final user = TextEditingController();
+    final name = TextEditingController();
+    final desc = TextEditingController();
+    String? owner = humans.isEmpty ? null : humans.first.id;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => AlertDialog(
+          title: Text(l.newAgent),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            TextField(key: const Key('agent-username'), controller: user, decoration: InputDecoration(labelText: l.username)),
+            TextField(controller: name, decoration: InputDecoration(labelText: l.displayNameOptional)),
+            DropdownButtonFormField<String>(
+              key: const Key('agent-owner'),
+              initialValue: owner,
+              decoration: InputDecoration(labelText: l.agentOwner),
+              items: [for (final h in humans) DropdownMenuItem(value: h.id, child: Text(h.shownName))],
+              onChanged: (v) => set(() => owner = v),
+            ),
+            TextField(controller: desc, decoration: InputDecoration(labelText: l.agentDescription)),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+            FilledButton(key: const Key('create-agent'), onPressed: () => Navigator.pop(ctx, true), child: Text(l.save)),
+          ],
+        ),
+      ),
+    );
+    if (go != true || owner == null || !mounted) return;
+    await guard(context, ref, () => _s.api().adminCreateAgent(
+        username: user.text.trim(), displayName: name.text.trim(), owner: owner!, description: desc.text.trim()));
+    _refresh();
+  }
+
+  Future<void> _tokens(User agent) async {
+    await showDialog<void>(context: context, builder: (_) => _TokensDialog(agent: agent));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return FutureBuilder<(AgentList, List<User>)>(
+      future: _data,
+      builder: (context, snap) {
+        if (snap.hasError) return Center(child: Text(errorText(l, snap.error!)));
+        final d = snap.data;
+        if (d == null) return const Center(child: CircularProgressIndicator());
+        final (list, humans) = d;
+        final names = {for (final h in humans) h.id: h.shownName};
+        return ListView(padding: const EdgeInsets.all(12), children: [
+          if (!list.enabled)
+            ListTile(key: const Key('agents-off'), leading: const Icon(Icons.info_outline), title: Text(l.agentsOffHint)),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.icon(
+              key: const Key('new-agent'),
+              onPressed: list.enabled && humans.isNotEmpty ? () => _create(humans) : null,
+              icon: const Icon(Icons.smart_toy),
+              label: Text(l.newAgent),
+            ),
+          ),
+          if (list.agents.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text(l.noAgents, key: const Key('no-agents'))),
+          for (final a in list.agents)
+            ListTile(
+              key: Key('agent-${a.username}'),
+              leading: Icon(Icons.smart_toy, color: a.disabled ? Theme.of(context).disabledColor : null),
+              title: NameWithBadge(a.shownName, agent: true),
+              subtitle: Text([
+                '@${a.username}',
+                l.ownedBy(names[a.ownerId] ?? a.ownerId),
+                if (a.description.isNotEmpty) a.description,
+                if (a.disabled) l.disabled,
+              ].join(' · ')),
+              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(key: Key('agent-tokens-${a.username}'), tooltip: l.agentTokens, icon: const Icon(Icons.key), onPressed: () => _tokens(a)),
+                Switch(
+                  key: Key('agent-on-${a.username}'),
+                  value: !a.disabled,
+                  onChanged: (on) async {
+                    await guard(context, ref, () => _s.api().adminUpdateUser(a.id, disabled: !on));
+                    _refresh();
+                  },
+                ),
+              ]),
+            ),
+        ]);
+      },
+    );
+  }
+}
+
+class _TokensDialog extends ConsumerStatefulWidget {
+  const _TokensDialog({required this.agent});
+
+  final User agent;
+
+  @override
+  ConsumerState<_TokensDialog> createState() => _TokensDialogState();
+}
+
+class _TokensDialogState extends ConsumerState<_TokensDialog> {
+  late Future<List<AgentToken>> _list;
+  final _name = TextEditingController();
+
+  SessionController get _s => ref.read(sessionProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    _list = _s.api().adminAgentTokens(widget.agent.id);
+  }
+
+  void _refresh() {
+    if (mounted) setState(() => _list = _s.api().adminAgentTokens(widget.agent.id));
+  }
+
+  Future<void> _create() async {
+    final l = context.l;
+    final name = _name.text.trim();
+    if (name.isEmpty) return;
+    final tok = await guard(context, ref, () => _s.api().adminCreateAgentToken(widget.agent.id, name));
+    if (tok == null || !mounted) return;
+    _name.clear();
+    await showSecret(context, title: l.agentTokenTitle, help: l.agentTokenHelp(widget.agent.shownName), value: tok);
+    _refresh();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return AlertDialog(
+      title: Text('${l.agentTokens}: ${widget.agent.shownName}'),
+      content: SizedBox(
+        width: 420,
+        child: FutureBuilder<List<AgentToken>>(
+          future: _list,
+          builder: (context, snap) {
+            if (snap.hasError) return Text(errorText(l, snap.error!));
+            final ts = snap.data;
+            if (ts == null) return const Center(child: CircularProgressIndicator());
+            return Column(mainAxisSize: MainAxisSize.min, children: [
+              for (final t in ts)
+                ListTile(
+                  key: Key('token-${t.id}'),
+                  dense: true,
+                  title: Text(t.name),
+                  subtitle: Text(t.lastUsedAt == null ? l.tokenNeverUsed : l.tokenLastUsed(formatDate(context, t.lastUsedAt))),
+                  trailing: TextButton(
+                    key: Key('revoke-${t.id}'),
+                    onPressed: () async {
+                      await guard(context, ref, () async {
+                        await _s.api().adminRevokeAgentToken(widget.agent.id, t.id);
+                        return true;
+                      });
+                      _refresh();
+                    },
+                    child: Text(l.tokenRevoke),
+                  ),
+                ),
+              Row(children: [
+                Expanded(child: TextField(key: const Key('token-name'), controller: _name, decoration: InputDecoration(labelText: l.tokenName))),
+                const SizedBox(width: 8),
+                FilledButton(key: const Key('create-token'), onPressed: _create, child: Text(l.newToken)),
+              ]),
+            ]);
+          },
+        ),
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l.close))],
+    );
+  }
+}
+
 class InvitationsTab extends ConsumerStatefulWidget {
   const InvitationsTab({super.key});
 
@@ -300,6 +510,7 @@ class SettingsTab extends ConsumerStatefulWidget {
 class _SettingsTabState extends ConsumerState<SettingsTab> {
   String? _tables;
   String? _back;
+  bool _agents = false;
   final _upload = TextEditingController();
   bool _loaded = false;
 
@@ -315,6 +526,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
         setState(() {
           _tables = st.tableCreation;
           _back = st.cardBackDefault;
+          _agents = st.agents;
           _upload.text = '${st.maxUploadBytes ~/ 1024}';
           _loaded = true;
         });
@@ -325,7 +537,7 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
   Future<void> _save() async {
     final kib = int.tryParse(_upload.text.trim());
     final st = await guard(
-        context, ref, () => _s.api().updateSettings(tableCreation: _tables, maxUploadBytes: kib == null ? null : kib * 1024, cardBackDefault: _back));
+        context, ref, () => _s.api().updateSettings(tableCreation: _tables, maxUploadBytes: kib == null ? null : kib * 1024, cardBackDefault: _back, agents: _agents));
     if (st != null && mounted) {
       ref.invalidate(cardBacksProvider);
       toast(context, context.l.saved);
@@ -361,6 +573,13 @@ class _SettingsTabState extends ConsumerState<SettingsTab> {
             ),
         ],
         onChanged: (v) => setState(() => _back = v),
+      ),
+      SwitchListTile(
+        key: const Key('server-agents'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(l.serverAgents),
+        value: _agents,
+        onChanged: (v) => setState(() => _agents = v),
       ),
       const SizedBox(height: 16),
       Align(alignment: Alignment.centerRight, child: FilledButton(key: const Key('save-settings'), onPressed: _save, child: Text(l.save))),

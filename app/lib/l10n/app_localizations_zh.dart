@@ -481,6 +481,60 @@ class AppLocalizationsZh extends AppLocalizations {
   String get allowAgents => '允许 AI 代理';
 
   @override
+  String get agents => 'AI 代理';
+
+  @override
+  String get newAgent => '新代理';
+
+  @override
+  String get agentOwner => '所有者';
+
+  @override
+  String get agentDescription => '描述（可选）';
+
+  @override
+  String get agentTokens => '令牌';
+
+  @override
+  String get newToken => '新令牌';
+
+  @override
+  String get tokenName => '令牌名称';
+
+  @override
+  String get agentTokenTitle => '代理令牌';
+
+  @override
+  String agentTokenHelp(String name) {
+    return '请私下交给 $name 的所有者。仅此时显示。';
+  }
+
+  @override
+  String get tokenRevoke => '撤销';
+
+  @override
+  String tokenLastUsed(String date) {
+    return '上次使用 $date';
+  }
+
+  @override
+  String get tokenNeverUsed => '从未使用';
+
+  @override
+  String get agentsOffHint => '此服务器已关闭 AI 代理。请在设置中开启。';
+
+  @override
+  String get noAgents => '还没有代理。';
+
+  @override
+  String get serverAgents => '允许 AI 代理账户';
+
+  @override
+  String ownedBy(String name) {
+    return '所有者：$name';
+  }
+
+  @override
   String get errTableName => '名称需为 1 到 40 个字符。';
 
   @override

@@ -500,6 +500,61 @@ class AppLocalizationsPt extends AppLocalizations {
   String get allowAgents => 'Permitir agentes de IA';
 
   @override
+  String get agents => 'Agentes de IA';
+
+  @override
+  String get newAgent => 'Novo agente';
+
+  @override
+  String get agentOwner => 'Dono';
+
+  @override
+  String get agentDescription => 'Descrição (opcional)';
+
+  @override
+  String get agentTokens => 'Tokens';
+
+  @override
+  String get newToken => 'Novo token';
+
+  @override
+  String get tokenName => 'Nome do token';
+
+  @override
+  String get agentTokenTitle => 'Token do agente';
+
+  @override
+  String agentTokenHelp(String name) {
+    return 'Entregue-o em privado ao dono de $name. Só é mostrado agora.';
+  }
+
+  @override
+  String get tokenRevoke => 'Revogar';
+
+  @override
+  String tokenLastUsed(String date) {
+    return 'Último uso $date';
+  }
+
+  @override
+  String get tokenNeverUsed => 'Nunca usado';
+
+  @override
+  String get agentsOffHint =>
+      'Os agentes de IA estão desligados neste servidor. Ligue-os em Definições.';
+
+  @override
+  String get noAgents => 'Ainda não há agentes.';
+
+  @override
+  String get serverAgents => 'Permitir contas de agentes de IA';
+
+  @override
+  String ownedBy(String name) {
+    return 'Dono: $name';
+  }
+
+  @override
   String get errTableName => 'O nome precisa ter de 1 a 40 caracteres.';
 
   @override

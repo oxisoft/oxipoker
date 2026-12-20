@@ -483,6 +483,60 @@ class AppLocalizationsJa extends AppLocalizations {
   String get allowAgents => 'AIエージェントを許可';
 
   @override
+  String get agents => 'AIエージェント';
+
+  @override
+  String get newAgent => '新しいエージェント';
+
+  @override
+  String get agentOwner => 'オーナー';
+
+  @override
+  String get agentDescription => '説明（任意）';
+
+  @override
+  String get agentTokens => 'トークン';
+
+  @override
+  String get newToken => '新しいトークン';
+
+  @override
+  String get tokenName => 'トークン名';
+
+  @override
+  String get agentTokenTitle => 'エージェントのトークン';
+
+  @override
+  String agentTokenHelp(String name) {
+    return '$name のオーナーに個別に渡してください。表示されるのは今だけです。';
+  }
+
+  @override
+  String get tokenRevoke => '取り消す';
+
+  @override
+  String tokenLastUsed(String date) {
+    return '最終使用 $date';
+  }
+
+  @override
+  String get tokenNeverUsed => '未使用';
+
+  @override
+  String get agentsOffHint => 'このサーバーでは AI エージェントがオフです。設定でオンにしてください。';
+
+  @override
+  String get noAgents => 'エージェントはまだいません。';
+
+  @override
+  String get serverAgents => 'AI エージェントのアカウントを許可';
+
+  @override
+  String ownedBy(String name) {
+    return 'オーナー: $name';
+  }
+
+  @override
   String get errTableName => '名前は1〜40文字で入力してください。';
 
   @override

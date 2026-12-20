@@ -498,6 +498,61 @@ class AppLocalizationsTr extends AppLocalizations {
   String get allowAgents => 'Yapay zekâ ajanlarına izin ver';
 
   @override
+  String get agents => 'Yapay zekâ ajanları';
+
+  @override
+  String get newAgent => 'Yeni ajan';
+
+  @override
+  String get agentOwner => 'Sahibi';
+
+  @override
+  String get agentDescription => 'Açıklama (isteğe bağlı)';
+
+  @override
+  String get agentTokens => 'Belirteçler';
+
+  @override
+  String get newToken => 'Yeni belirteç';
+
+  @override
+  String get tokenName => 'Belirteç adı';
+
+  @override
+  String get agentTokenTitle => 'Ajan belirteci';
+
+  @override
+  String agentTokenHelp(String name) {
+    return '$name sahibine özel olarak verin. Yalnızca şimdi gösterilir.';
+  }
+
+  @override
+  String get tokenRevoke => 'İptal et';
+
+  @override
+  String tokenLastUsed(String date) {
+    return 'Son kullanım $date';
+  }
+
+  @override
+  String get tokenNeverUsed => 'Hiç kullanılmadı';
+
+  @override
+  String get agentsOffHint =>
+      'Bu sunucuda yapay zekâ ajanları kapalı. Ayarlar\'dan açın.';
+
+  @override
+  String get noAgents => 'Henüz ajan yok.';
+
+  @override
+  String get serverAgents => 'Yapay zekâ ajan hesaplarına izin ver';
+
+  @override
+  String ownedBy(String name) {
+    return 'Sahibi: $name';
+  }
+
+  @override
   String get errTableName => 'Ad 1 ile 40 karakter arasında olmalı.';
 
   @override

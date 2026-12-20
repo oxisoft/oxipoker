@@ -282,6 +282,31 @@ void main() {
       expect(find.text('temp-pass-0001'), findsOneWidget);
     });
 
+    testWidgets('creates an AI agent for an owner and shows its token once', (tester) async {
+      final (fake, _) = await pumpApp(tester);
+      await signIn(tester, 'alice', 'correct horse');
+      await tester.tap(find.byKey(const Key('open-admin')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('tab-agents')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('no-agents')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('new-agent')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('agent-username')), 'robo');
+      await tester.tap(find.byKey(const Key('create-agent')));
+      await tester.pumpAndSettle();
+      expect(fake.agents.single['owner_id'], 'u1');
+      expect(find.byKey(const Key('agent-robo')), findsOneWidget);
+      expect(find.textContaining('Owner: Alice'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('agent-tokens-robo')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('token-name')), 'laptop');
+      await tester.tap(find.byKey(const Key('create-token')));
+      await tester.pumpAndSettle();
+      expect(find.text('opa_secret_once'), findsOneWidget);
+      expect(fake.agentTokens.single['name'], 'laptop');
+    });
+
     testWidgets('creates an invitation link', (tester) async {
       await pumpApp(tester);
       await signIn(tester, 'alice', 'correct horse');

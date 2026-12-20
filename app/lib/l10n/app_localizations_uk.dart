@@ -497,6 +497,61 @@ class AppLocalizationsUk extends AppLocalizations {
   String get allowAgents => 'Дозволити ШІ-агентів';
 
   @override
+  String get agents => 'ШІ-агенти';
+
+  @override
+  String get newAgent => 'Новий агент';
+
+  @override
+  String get agentOwner => 'Власник';
+
+  @override
+  String get agentDescription => 'Опис (необов\'язково)';
+
+  @override
+  String get agentTokens => 'Токени';
+
+  @override
+  String get newToken => 'Новий токен';
+
+  @override
+  String get tokenName => 'Назва токена';
+
+  @override
+  String get agentTokenTitle => 'Токен агента';
+
+  @override
+  String agentTokenHelp(String name) {
+    return 'Передайте його особисто власнику $name. Він показується лише зараз.';
+  }
+
+  @override
+  String get tokenRevoke => 'Відкликати';
+
+  @override
+  String tokenLastUsed(String date) {
+    return 'Використано $date';
+  }
+
+  @override
+  String get tokenNeverUsed => 'Не використовувався';
+
+  @override
+  String get agentsOffHint =>
+      'ШІ-агенти на цьому сервері вимкнені. Увімкніть їх у Налаштуваннях.';
+
+  @override
+  String get noAgents => 'Агентів ще немає.';
+
+  @override
+  String get serverAgents => 'Дозволити акаунти ШІ-агентів';
+
+  @override
+  String ownedBy(String name) {
+    return 'Власник: $name';
+  }
+
+  @override
   String get errTableName => 'Назва: від 1 до 40 символів.';
 
   @override

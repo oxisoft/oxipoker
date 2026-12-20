@@ -232,12 +232,34 @@ class Api {
 
   Future<ServerSettings> settings() async => ServerSettings.fromJson(await _send('GET', '/admin/settings'));
 
-  Future<ServerSettings> updateSettings({String? tableCreation, int? maxUploadBytes, String? cardBackDefault}) async =>
+  Future<ServerSettings> updateSettings({String? tableCreation, int? maxUploadBytes, String? cardBackDefault, bool? agents}) async =>
       ServerSettings.fromJson(await _send('PATCH', '/admin/settings', body: {
         'table_creation': ?tableCreation,
         'max_upload_bytes': ?maxUploadBytes,
         'card_back_default': ?cardBackDefault,
+        'agents': ?agents,
       }));
+
+  // AI agents (admin).
+
+  Future<AgentList> adminAgents() async => AgentList.fromJson(await _send('GET', '/admin/agents'));
+
+  Future<User> adminCreateAgent({required String username, String displayName = '', required String owner, String description = ''}) async =>
+      User.fromJson(await _send('POST', '/admin/agents', body: {
+        'username': username,
+        if (displayName.isNotEmpty) 'display_name': displayName,
+        'owner': owner,
+        if (description.isNotEmpty) 'description': description,
+      }));
+
+  Future<List<AgentToken>> adminAgentTokens(String agent) async =>
+      ((await _send('GET', '/admin/agents/$agent/tokens'))['tokens'] as List? ?? const []).map(AgentToken.fromJson).toList();
+
+  /// Returns the new token; it is shown only once.
+  Future<String> adminCreateAgentToken(String agent, String name) async =>
+      (await _send('POST', '/admin/agents/$agent/tokens', body: {'name': name}))['token'] as String;
+
+  Future<void> adminRevokeAgentToken(String agent, String token) => _send('DELETE', '/admin/agents/$agent/tokens/$token');
 
   Future<MediaCheckReport> mediaCheck() async => MediaCheckReport.fromJson(await _send('GET', '/admin/media-check'));
 

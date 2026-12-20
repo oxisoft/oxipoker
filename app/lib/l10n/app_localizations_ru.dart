@@ -496,6 +496,61 @@ class AppLocalizationsRu extends AppLocalizations {
   String get allowAgents => 'Разрешить ИИ-агентов';
 
   @override
+  String get agents => 'ИИ-агенты';
+
+  @override
+  String get newAgent => 'Новый агент';
+
+  @override
+  String get agentOwner => 'Владелец';
+
+  @override
+  String get agentDescription => 'Описание (необязательно)';
+
+  @override
+  String get agentTokens => 'Токены';
+
+  @override
+  String get newToken => 'Новый токен';
+
+  @override
+  String get tokenName => 'Название токена';
+
+  @override
+  String get agentTokenTitle => 'Токен агента';
+
+  @override
+  String agentTokenHelp(String name) {
+    return 'Передайте его лично владельцу $name. Он показывается только сейчас.';
+  }
+
+  @override
+  String get tokenRevoke => 'Отозвать';
+
+  @override
+  String tokenLastUsed(String date) {
+    return 'Использован $date';
+  }
+
+  @override
+  String get tokenNeverUsed => 'Не использовался';
+
+  @override
+  String get agentsOffHint =>
+      'ИИ-агенты на этом сервере выключены. Включите их в Настройках.';
+
+  @override
+  String get noAgents => 'Агентов пока нет.';
+
+  @override
+  String get serverAgents => 'Разрешить аккаунты ИИ-агентов';
+
+  @override
+  String ownedBy(String name) {
+    return 'Владелец: $name';
+  }
+
+  @override
   String get errTableName => 'Название: от 1 до 40 символов.';
 
   @override
