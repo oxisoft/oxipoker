@@ -126,9 +126,9 @@ type createTableRequest struct {
 	StartingStack int64  `json:"starting_stack"`
 	TurnTime      int    `json:"turn_time"` // seconds
 	Spectators    bool   `json:"spectators"`
-	Kind          string `json:"kind"`      // cash (default) or sng
-	Structure     string `json:"structure"` // sng: turbo, regular or slow
-	Agents        bool   `json:"agents"`    // AI agents may sit (needs agents on for the server)
+	Kind          string `json:"kind"`       // cash (default) or sng
+	Structure     string `json:"structure"`  // sng: turbo, regular or slow
+	Agents        bool   `json:"agents"`     // AI agents may sit (needs agents on for the server)
 	AgentTime     int    `json:"agent_time"` // seconds added to an agent's turn (agents only)
 }
 

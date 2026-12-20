@@ -53,7 +53,7 @@ const (
 	MaxTurnTime = 5 * time.Minute
 	// MaxAgentTime caps the agent time bank.
 	MaxAgentTime = 5 * time.Minute
-	MaxChips    = 1_000_000_000
+	MaxChips     = 1_000_000_000
 )
 
 // Validate checks the settings. Turn time limits are not checked here so

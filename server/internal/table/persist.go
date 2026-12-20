@@ -12,18 +12,18 @@ import (
 // part of it: the stacks, positions and hand number are those from before
 // that hand, so a hand cut off by a restart is voided.
 type Saved struct {
-	ID         string            `json:"id"`
-	Host       string            `json:"host"`
-	Created    time.Time         `json:"created"`
-	Settings   Settings          `json:"settings"`
-	TurnTimeMS int64             `json:"turn_time_ms"`
+	ID         string    `json:"id"`
+	Host       string    `json:"host"`
+	Created    time.Time `json:"created"`
+	Settings   Settings  `json:"settings"`
+	TurnTimeMS int64     `json:"turn_time_ms"`
 	// AgentTimeMS: the settings marshal agent_time in seconds, this keeps it exact.
-	AgentTimeMS int64 `json:"agent_time_ms,omitempty"`
-	Seats      []*Player         `json:"seats"`
-	HandNo     int               `json:"hand_no"`
-	Pos        *engine.Positions `json:"positions,omitempty"`
-	Sng        *Sng              `json:"sng,omitempty"`
-	At         time.Time         `json:"at"`
+	AgentTimeMS int64             `json:"agent_time_ms,omitempty"`
+	Seats       []*Player         `json:"seats"`
+	HandNo      int               `json:"hand_no"`
+	Pos         *engine.Positions `json:"positions,omitempty"`
+	Sng         *Sng              `json:"sng,omitempty"`
+	At          time.Time         `json:"at"`
 	// Closed: the table is gone and its stored state can be deleted.
 	Closed bool `json:"closed,omitempty"`
 }
